@@ -82,6 +82,9 @@
      cd dots-hyprland
      ./setup install
      ```
+   - **Fresh-machine caveats**:
+     - Install `cava`, `ani-cli`, `mpv`, `yt-dlp` (or `ffmpeg`), `wf-recorder`, and `fastfetch` manually (the upstream installer dependency lists are unmodified).
+     - Review and adjust `dots/.config/hypr/custom/` if the new machine does not use `eDP-1` at `1920x1080@144`, Sunshine, `sidra`, or `flameshot`.
    - See [the upstream wiki](https://ii.clsty.link/en/ii-qs/01setup/) for more details
    - **Keybinds**: Should be somewhat familiar to Windows or GNOME users. Important ones:
      - `Super`+`/` = keybind list

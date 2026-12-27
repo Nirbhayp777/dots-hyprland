@@ -4,6 +4,8 @@
 
 > [!NOTE]
 > Fork of [end-4/dots-hyprland](https://github.com/end-4/dots-hyprland) with custom desktop media/lyrics widgets, an `ani-cli` streaming sidebar, a unified black + Material accent UI overhaul, a redesigned lock screen, and streamlined defaults. The installation method is unchanged.
+>
+> **Why:** I was on my semester break getting bored, found these cool dots, and felt like a few things were missing — so I built them out and customized the setup to my liking.
 
 <div align="center">
     <h2>• overview •</h2>

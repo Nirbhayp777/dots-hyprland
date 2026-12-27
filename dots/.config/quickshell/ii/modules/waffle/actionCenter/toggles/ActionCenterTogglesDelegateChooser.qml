@@ -62,27 +62,6 @@ DelegateChooser {
         }
     }
     DelegateChoice {
-        roleValue: "easyEffects"
-        ActionCenterToggleButton {
-            toggleModel: EasyEffectsToggle {}
-            icon: "device-eq"
-        }
-    }
-    DelegateChoice {
-        roleValue: "gameMode"
-        ActionCenterToggleButton {
-            toggleModel: GameModeToggle {}
-            icon: "games"
-        }
-    }
-    DelegateChoice {
-        roleValue: "idleInhibitor"
-        ActionCenterToggleButton {
-            toggleModel: IdleInhibitorToggle {}
-            icon: "drink-coffee"
-        }
-    }
-    DelegateChoice {
         roleValue: "mic"
         ActionCenterToggleButton {
             toggleModel: MicToggle {}

@@ -18,21 +18,24 @@ Item {
 
         StyledText {
             font.pixelSize: Appearance.font.pixelSize.large
-            color: Appearance.colors.colOnLayer1
+            font.weight: Font.Bold
+            color: Appearance.colors.colBarInk
             text: DateTime.time
         }
 
         StyledText {
             visible: root.showDate
             font.pixelSize: Appearance.font.pixelSize.small
-            color: Appearance.colors.colOnLayer1
+            font.weight: Font.Medium
+            color: Appearance.colors.colBarInkMuted
             text: "•"
         }
 
         StyledText {
             visible: root.showDate
             font.pixelSize: Appearance.font.pixelSize.small
-            color: Appearance.colors.colOnLayer1
+            font.weight: Font.Medium
+            color: Appearance.colors.colBarInkMuted
             text: DateTime.longDate
         }
     }

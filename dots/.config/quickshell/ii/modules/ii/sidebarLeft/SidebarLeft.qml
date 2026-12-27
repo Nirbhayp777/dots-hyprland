@@ -3,6 +3,7 @@ import qs.services
 import qs.modules.common
 import qs.modules.common.widgets
 import QtQuick
+import Qt5Compat.GraphicalEffects
 import Quickshell.Io
 import Quickshell
 import Quickshell.Wayland
@@ -12,6 +13,7 @@ Scope { // Scope
     id: root
     property bool detach: false
     property bool pin: false
+    readonly property real shadowMargin: Math.max(Appearance.sizes.elevationMargin, 28)
     property Component contentComponent: SidebarLeftContent {}
     property Item sidebarContent
 
@@ -98,7 +100,7 @@ Scope { // Scope
 
             exclusionMode: ExclusionMode.Normal
             exclusiveZone: root.pin ? sidebarWidth : 0
-            implicitWidth: Appearance.sizes.sidebarWidthExtended + Appearance.sizes.elevationMargin
+            implicitWidth: Appearance.sizes.sidebarWidthExtended + root.shadowMargin
             WlrLayershell.namespace: "quickshell:sidebarLeft"
             // Hyprland 0.49: OnDemand is Exclusive, Exclusive just breaks click-outside-to-close
             WlrLayershell.keyboardFocus: WlrKeyboardFocus.OnDemand
@@ -129,9 +131,15 @@ Scope { // Scope
             }
 
             // Content
-            StyledRectangularShadow {
-                target: sidebarLeftBackground
-                radius: sidebarLeftBackground.radius
+            DropShadow {
+                anchors.fill: sidebarLeftBackground
+                source: sidebarLeftBackground
+                horizontalOffset: 0
+                verticalOffset: 8
+                radius: 20
+                samples: 41
+                color: Appearance.colors.colBarShadow
+                cached: true
             }
             Rectangle {
                 id: sidebarLeftBackground
@@ -141,10 +149,10 @@ Scope { // Scope
                 anchors.leftMargin: Appearance.sizes.hyprlandGapsOut
                 width: panelWindow.sidebarWidth - Appearance.sizes.hyprlandGapsOut - Appearance.sizes.elevationMargin
                 height: parent.height - Appearance.sizes.hyprlandGapsOut * 2
-                color: Appearance.colors.colLayer0
-                border.width: 1
-                border.color: Appearance.colors.colLayer0Border
-                radius: Appearance.rounding.screenRounding - Appearance.sizes.hyprlandGapsOut + 1
+                color: Appearance.colors.colBarSurface
+                border.width: 2
+                border.color: Appearance.colors.colBarBorder
+                radius: 20
 
                 Behavior on width {
                     animation: Appearance.animation.elementMove.numberAnimation.createObject(this)
@@ -186,7 +194,9 @@ Scope { // Scope
             Rectangle {
                 id: detachedSidebarBackground
                 anchors.fill: parent
-                color: Appearance.colors.colLayer0
+                color: Appearance.colors.colBarSurface
+                border.width: 2
+                border.color: Appearance.colors.colBarBorder
 
                 Keys.onPressed: (event) => {
                     if (event.modifiers === Qt.ControlModifier) {

@@ -14,10 +14,13 @@ GroupButton {
 
     buttonRadius: baseHeight / 2
     buttonRadiusPressed: Appearance.rounding.small
-    colBackground: Appearance.colors.colLayer2
-    colBackgroundHover: Appearance.colors.colLayer2Hover
-    colBackgroundActive: Appearance.colors.colLayer2Active
-    property color colText: toggled ? Appearance.m3colors.m3onPrimary : Appearance.colors.colOnLayer1
+    colBackground: "transparent"
+    colBackgroundHover: Appearance.colors.colBarHover
+    colBackgroundActive: Appearance.colors.colBarPress
+    colBackgroundToggled: Appearance.colors.colBarInk
+    colBackgroundToggledHover: Appearance.colors.colBarInk
+    colBackgroundToggledActive: Appearance.colors.colBarPress
+    property color colText: toggled ? Appearance.colors.colBarSurface : Appearance.colors.colBarInk
 
     contentItem: Item {
         id: content

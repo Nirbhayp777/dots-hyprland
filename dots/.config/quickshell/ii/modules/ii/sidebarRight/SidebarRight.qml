@@ -10,6 +10,7 @@ import Quickshell.Hyprland
 Scope {
     id: root
     property int sidebarWidth: Appearance.sizes.sidebarWidth
+    readonly property real shadowMargin: Math.max(Appearance.sizes.elevationMargin, 28)
 
     PanelWindow {
         id: panelWindow
@@ -20,7 +21,7 @@ Scope {
         }
 
         exclusiveZone: 0
-        implicitWidth: sidebarWidth
+        implicitWidth: sidebarWidth + (root.shadowMargin - Appearance.sizes.elevationMargin)
         WlrLayershell.namespace: "quickshell:sidebarRight"
         WlrLayershell.keyboardFocus: GlobalStates.sidebarRightOpen ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
         color: "transparent"
@@ -51,7 +52,7 @@ Scope {
             anchors {
                 fill: parent
                 margins: Appearance.sizes.hyprlandGapsOut
-                leftMargin: Appearance.sizes.elevationMargin
+                leftMargin: root.shadowMargin
             }
             width: sidebarWidth - Appearance.sizes.hyprlandGapsOut - Appearance.sizes.elevationMargin
             height: parent.height - Appearance.sizes.hyprlandGapsOut * 2

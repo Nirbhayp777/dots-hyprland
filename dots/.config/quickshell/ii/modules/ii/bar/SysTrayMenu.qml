@@ -6,6 +6,7 @@ import qs.modules.common.widgets
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
+import Qt5Compat.GraphicalEffects
 import Quickshell
 
 PopupWindow {
@@ -18,7 +19,7 @@ PopupWindow {
     signal menuOpened(qsWindow: var) // Correct type is QsWindow, but QML does not like that
 
     color: "transparent"
-    property real padding: Appearance.sizes.elevationMargin
+    property real padding: Math.max(Appearance.sizes.elevationMargin, 28)
 
     implicitHeight: {
         let result = 0;
@@ -55,9 +56,16 @@ PopupWindow {
                 stackView.pop();
         }
 
-        StyledRectangularShadow {
-            target: popupBackground
+        DropShadow {
+            anchors.fill: popupBackground
+            source: popupBackground
+            horizontalOffset: 0
+            verticalOffset: 8
+            radius: 20
+            samples: 41
+            color: Appearance.colors.colBarShadow
             opacity: popupBackground.opacity
+            cached: true
         }
 
         Rectangle {
@@ -72,10 +80,10 @@ PopupWindow {
                 margins: root.padding
             }
 
-            color: Appearance.colors.colLayer0
-            radius: Appearance.rounding.windowRounding
-            border.width: 1
-            border.color: Appearance.colors.colLayer0Border
+            color: Appearance.colors.colBarSurface
+            radius: 20
+            border.width: 2
+            border.color: Appearance.colors.colBarBorder
             clip: true
 
             opacity: 0
@@ -150,6 +158,12 @@ PopupWindow {
             sourceComponent: RippleButton {
                 id: backButton
                 buttonRadius: popupBackground.radius - popupBackground.padding
+                colBackground: "transparent"
+                colBackgroundHover: Appearance.colors.colBarHover
+                colRipple: Appearance.colors.colBarPress
+                colBackgroundToggled: Appearance.colors.colBarInk
+                colBackgroundToggledHover: Appearance.colors.colBarInk
+                colRippleToggled: Appearance.colors.colBarPress
                 horizontalPadding: 12
                 implicitWidth: contentItem.implicitWidth + horizontalPadding * 2
                 implicitHeight: 36
@@ -168,10 +182,12 @@ PopupWindow {
                     MaterialSymbol {
                         iconSize: 20
                         text: "chevron_left"
+                        color: Appearance.colors.colBarInk
                     }
                     StyledText {
                         Layout.fillWidth: true
                         text: Translation.tr("Back")
+                        color: Appearance.colors.colBarInk
                     }
                 }
             }
@@ -179,6 +195,12 @@ PopupWindow {
         RippleButton {
             id: pinEntry
             buttonRadius: popupBackground.radius - popupBackground.padding
+            colBackground: "transparent"
+            colBackgroundHover: Appearance.colors.colBarHover
+            colRipple: Appearance.colors.colBarPress
+            colBackgroundToggled: Appearance.colors.colBarInk
+            colBackgroundToggledHover: Appearance.colors.colBarInk
+            colRippleToggled: Appearance.colors.colBarPress
             horizontalPadding: 12
             implicitWidth: contentItem.implicitWidth + horizontalPadding * 2
             implicitHeight: 36
@@ -202,19 +224,21 @@ PopupWindow {
                 MaterialSymbol {
                     iconSize: 18
                     text: "push_pin"
+                    color: Appearance.colors.colBarInk
                 }
 
                 StyledText {
                     Layout.fillWidth: true
                     text: TrayService.isPinned(root.trayItemId) ? Translation.tr("Unpin") : Translation.tr("Pin")
+                    color: Appearance.colors.colBarInk
                 }
             }
         }
 
-        Rectangle {
+        FadingSeparator {
             Layout.fillWidth: true
-            implicitHeight: 1
-            color: Appearance.colors.colSubtext
+            Layout.leftMargin: 8
+            Layout.rightMargin: 8
             Layout.topMargin: 4
             Layout.bottomMargin: 4
         }

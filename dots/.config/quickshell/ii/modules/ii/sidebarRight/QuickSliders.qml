@@ -17,8 +17,9 @@ Rectangle {
 
     implicitWidth: contentItem.implicitWidth + root.horizontalPadding * 2
     implicitHeight: contentItem.implicitHeight + root.verticalPadding * 2
-    radius: Appearance.rounding.normal
-    color: Appearance.colors.colLayer1
+    radius: 12
+    color: "transparent"
+    border.width: 0
     property real verticalPadding: 4
     property real horizontalPadding: 12
 
@@ -72,9 +73,11 @@ Rectangle {
             active: Config.options.sidebar.quickSliders.showVolume
             sourceComponent: QuickSlider {
                 materialSymbol: "volume_up"
-                value: Audio.sink.audio.volume
+                value: Audio.sink?.audio?.volume ?? 0
                 onMoved: {
-                    Audio.sink.audio.volume = value
+                    if (Audio.sink?.audio) {
+                        Audio.sink.audio.volume = value
+                    }
                 }
             }
         }
@@ -103,6 +106,11 @@ Rectangle {
         configuration: StyledSlider.Configuration.M
         stopIndicatorValues: []
         dividerValues: secondaryMaterialSymbol.length > 0 ? [secondaryIcon.iconLocation] : []
+        highlightColor: Appearance.colors.colBarInk
+        trackColor: Appearance.colors.colBarTrack
+        handleColor: Appearance.colors.colBarInk
+        dotColor: Appearance.colors.colBarInkMuted
+        dotColorHighlighted: Appearance.colors.colBarSurface
         
         MaterialSymbol {
             id: icon
@@ -113,7 +121,7 @@ Rectangle {
                 rightMargin: nearFull ? 14 : 8
             }
             iconSize: 20
-            color: nearFull ? Appearance.colors.colOnPrimary : Appearance.colors.colOnSecondaryContainer
+            color: nearFull ? Appearance.colors.colBarSurface : Appearance.colors.colBarInk
             text: quickSlider.materialSymbol
 
             Behavior on color {
@@ -135,7 +143,7 @@ Rectangle {
                 rightMargin: nearIcon ? 14 : (1 - iconLocation) * quickSlider.effectiveDraggingWidth + quickSlider.rightPadding + 8
             }
             iconSize: 20
-            color: quickSlider.value >= iconLocation - 0.1 ? Appearance.colors.colOnPrimary : Appearance.colors.colOnSecondaryContainer
+            color: quickSlider.value >= iconLocation - 0.1 ? Appearance.colors.colBarSurface : Appearance.colors.colBarInk
             text: secondaryMaterialSymbol
 
             Behavior on color {

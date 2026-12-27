@@ -2,6 +2,7 @@ import qs.modules.common
 import qs.modules.common.widgets
 import QtQuick
 import QtQuick.Layouts
+import Qt5Compat.GraphicalEffects
 import Quickshell.Widgets
 
 Item {
@@ -17,21 +18,31 @@ Item {
     property real valueIndicatorVerticalPadding: 9
     property real valueIndicatorLeftPadding: 10
     property real valueIndicatorRightPadding: 20 // An icon is circle ish, a column isn't, hence the extra padding
+    readonly property real shadowMargin: Math.max(Appearance.sizes.elevationMargin, 28)
 
-    implicitWidth: Appearance.sizes.osdWidth + 2 * Appearance.sizes.elevationMargin
-    implicitHeight: valueIndicator.implicitHeight + 2 * Appearance.sizes.elevationMargin
+    implicitWidth: Appearance.sizes.osdWidth + 2 * shadowMargin
+    implicitHeight: valueIndicator.implicitHeight + 2 * shadowMargin
 
-    StyledRectangularShadow {
-        target: valueIndicator
+    DropShadow {
+        anchors.fill: valueIndicator
+        source: valueIndicator
+        horizontalOffset: 0
+        verticalOffset: 8
+        radius: 20
+        samples: 41
+        color: Appearance.colors.colBarShadow
+        cached: true
     }
     Rectangle {
         id: valueIndicator
         anchors {
             fill: parent
-            margins: Appearance.sizes.elevationMargin
+            margins: root.shadowMargin
         }
         radius: Appearance.rounding.full
-        color: Appearance.colors.colLayer0
+        color: Appearance.colors.colBarSurface
+        border.width: 2
+        border.color: Appearance.colors.colBarBorder
 
         implicitWidth: valueRow.implicitWidth
         implicitHeight: valueRow.implicitHeight
@@ -55,7 +66,7 @@ Item {
                         centerIn: parent
                         alignWhenCentered: !root.rotateIcon
                     }
-                    color: Appearance.colors.colOnLayer0
+                    color: Appearance.colors.colBarInk
                     renderType: Text.QtRendering
 
                     text: root.icon
@@ -81,14 +92,14 @@ Item {
                     Layout.rightMargin: valueProgressBar.height / 2 // Align text with progressbar radius curve's left end
 
                     StyledText {
-                        color: Appearance.colors.colOnLayer0
+                        color: Appearance.colors.colBarInk
                         font.pixelSize: Appearance.font.pixelSize.small
                         Layout.fillWidth: true
                         text: root.name
                     }
 
                     StyledText {
-                        color: Appearance.colors.colOnLayer0
+                        color: Appearance.colors.colBarInkMuted
                         font.pixelSize: Appearance.font.pixelSize.small
                         Layout.fillWidth: false
                         text: Math.round(root.value * 100)
@@ -99,6 +110,8 @@ Item {
                     id: valueProgressBar
                     Layout.fillWidth: true
                     value: root.value
+                    highlightColor: Appearance.colors.colBarInk
+                    trackColor: Appearance.colors.colBarTrack
                 }
             }
         }

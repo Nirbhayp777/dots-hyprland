@@ -42,8 +42,12 @@ Singleton {
     TranslationScanner {
         id: scanGeneratedLanguagesProcess
         translationsDir: root.generatedTranslationsDir
+        fallbackLanguages: []
         onLanguagesScanned: (languages) => {
             root.availableGeneratedLanguages = [...languages];
+            if (root.availableGeneratedLanguages.includes(root.languageCode)) {
+                generatedTranslationFileView.reread();
+            }
         }
     }
 
@@ -52,7 +56,12 @@ Singleton {
         translationFileView.languageCode = root.languageCode;
         generatedTranslationFileView.languageCode = root.languageCode;
         translationFileView.reread();
-        generatedTranslationFileView.reread();
+        if (root.availableGeneratedLanguages.includes(root.languageCode)) {
+            generatedTranslationFileView.reread();
+        } else {
+            generatedTranslationFileView.path = "";
+            root.generatedTranslations = {};
+        }
     }
 
     TranslationReader {
@@ -94,6 +103,7 @@ Singleton {
     component TranslationScanner: Process {
         id: translationScanner
         required property string translationsDir
+        property var fallbackLanguages: ["en_US"]
         signal languagesScanned(var languages)
 
         command: ["find", translationScanner.translationsDir, "-name", "*.json", "-exec", "basename", "{}", ".json", ";"]
@@ -102,15 +112,17 @@ Singleton {
         stdout: StdioCollector {
             id: languagesCollector
             onStreamFinished: {
-                const output = languagesCollector.text;
-                const files = output.trim().split('\n').map(f => f.trim());
-                translationScanner.languagesScanned(files);
+                const output = languagesCollector.text.trim();
+                const files = output ? output.split('\n').map(f => f.trim()).filter(f => f.length > 0) : [];
+                if (files.length > 0) {
+                    translationScanner.languagesScanned(files);
+                }
             }
         }
 
         onExited: (exitCode, exitStatus) => {
             if (exitCode !== 0) {
-                translationScanner.languagesScanned(["en_US"]);
+                translationScanner.languagesScanned(translationScanner.fallbackLanguages);
             }
         }
     }

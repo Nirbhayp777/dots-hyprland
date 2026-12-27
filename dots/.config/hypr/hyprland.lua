@@ -42,3 +42,8 @@ end
 
 -- Shell overrides --
 require("hyprland.shellOverrides.main")
+
+-- HyprMod managed settings (optional)
+if is_file_exists(HOME .. "/.config/hypr/hyprland-gui.lua") then
+    require("hyprland-gui")
+end

@@ -22,7 +22,8 @@ MouseArea {
         id: batteryProgress
         anchors.centerIn: parent
         value: percentage
-        highlightColor: (isLow && !isCharging) ? Appearance.m3colors.m3error : Appearance.colors.colOnSecondaryContainer
+        highlightColor: (isLow && !isCharging) ? Appearance.colors.colBarError : Appearance.colors.colBarInk
+        trackColor: Appearance.colors.colBarTrack
 
         Item {
             anchors.centerIn: parent

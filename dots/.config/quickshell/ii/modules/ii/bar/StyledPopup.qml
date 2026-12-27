@@ -3,6 +3,7 @@ import qs.modules.common.widgets
 import qs.modules.common.functions
 import QtQuick
 import QtQuick.Effects
+import Qt5Compat.GraphicalEffects
 import Quickshell
 import Quickshell.Wayland
 
@@ -12,6 +13,7 @@ LazyLoader {
     property Item hoverTarget
     default property Item contentItem
     property real popupBackgroundMargin: 0
+    readonly property real shadowMargin: Math.max(Appearance.sizes.elevationMargin, 28)
 
     active: hoverTarget && hoverTarget.containsMouse
 
@@ -24,8 +26,8 @@ LazyLoader {
         anchors.top: Config.options.bar.vertical || (!Config.options.bar.vertical && !Config.options.bar.bottom)
         anchors.bottom: !Config.options.bar.vertical && Config.options.bar.bottom
 
-        implicitWidth: popupBackground.implicitWidth + Appearance.sizes.elevationMargin * 2 + root.popupBackgroundMargin
-        implicitHeight: popupBackground.implicitHeight + Appearance.sizes.elevationMargin * 2 + root.popupBackgroundMargin
+        implicitWidth: popupBackground.implicitWidth + root.shadowMargin * 2 + root.popupBackgroundMargin
+        implicitHeight: popupBackground.implicitHeight + root.shadowMargin * 2 + root.popupBackgroundMargin
 
         mask: Region {
             item: popupBackground
@@ -54,8 +56,15 @@ LazyLoader {
         WlrLayershell.namespace: "quickshell:popup"
         WlrLayershell.layer: WlrLayer.Overlay
 
-        StyledRectangularShadow {
-            target: popupBackground
+        DropShadow {
+            anchors.fill: popupBackground
+            source: popupBackground
+            horizontalOffset: 0
+            verticalOffset: 8
+            radius: 20
+            samples: 41
+            color: Appearance.colors.colBarShadow
+            cached: true
         }
 
         Rectangle {
@@ -63,19 +72,19 @@ LazyLoader {
             readonly property real margin: 10
             anchors {
                 fill: parent
-                leftMargin: Appearance.sizes.elevationMargin + root.popupBackgroundMargin * (!popupWindow.anchors.left)
-                rightMargin: Appearance.sizes.elevationMargin + root.popupBackgroundMargin * (!popupWindow.anchors.right)
-                topMargin: Appearance.sizes.elevationMargin + root.popupBackgroundMargin * (!popupWindow.anchors.top)
-                bottomMargin: Appearance.sizes.elevationMargin + root.popupBackgroundMargin * (!popupWindow.anchors.bottom)
+                leftMargin: root.shadowMargin + root.popupBackgroundMargin * (!popupWindow.anchors.left)
+                rightMargin: root.shadowMargin + root.popupBackgroundMargin * (!popupWindow.anchors.right)
+                topMargin: root.shadowMargin + root.popupBackgroundMargin * (!popupWindow.anchors.top)
+                bottomMargin: root.shadowMargin + root.popupBackgroundMargin * (!popupWindow.anchors.bottom)
             }
             implicitWidth: root.contentItem.implicitWidth + margin * 2
             implicitHeight: root.contentItem.implicitHeight + margin * 2
-            color: Appearance.m3colors.m3surfaceContainer
-            radius: Appearance.rounding.small
+            color: Appearance.colors.colBarSurface
+            radius: 20
             children: [root.contentItem]
 
-            border.width: 1
-            border.color: Appearance.colors.colLayer0Border
+            border.width: 2
+            border.color: Appearance.colors.colBarBorder
         }
     }
 }

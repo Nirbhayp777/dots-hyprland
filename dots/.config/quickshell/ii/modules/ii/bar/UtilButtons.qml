@@ -1,4 +1,5 @@
 import qs
+import qs.services
 import qs.modules.common
 import qs.modules.common.widgets
 import QtQuick
@@ -31,7 +32,7 @@ Item {
                     fill: 1
                     text: "screenshot_region"
                     iconSize: Appearance.font.pixelSize.large
-                    color: Appearance.colors.colOnLayer2
+                    color: Appearance.colors.colBarInk
                 }
             }
         }
@@ -47,7 +48,7 @@ Item {
                     fill: 1
                     text: "videocam"
                     iconSize: Appearance.font.pixelSize.large
-                    color: Appearance.colors.colOnLayer2
+                    color: Appearance.colors.colBarInk
                 }
             }
         }
@@ -63,7 +64,7 @@ Item {
                     fill: 1
                     text: "colorize"
                     iconSize: Appearance.font.pixelSize.large
-                    color: Appearance.colors.colOnLayer2
+                    color: Appearance.colors.colBarInk
                 }
             }
         }
@@ -79,7 +80,7 @@ Item {
                     fill: 0
                     text: "keyboard"
                     iconSize: Appearance.font.pixelSize.large
-                    color: Appearance.colors.colOnLayer2
+                    color: Appearance.colors.colBarInk
                 }
             }
         }
@@ -95,7 +96,7 @@ Item {
                     fill: 0
                     text: Pipewire.defaultAudioSource?.audio?.muted ? "mic_off" : "mic"
                     iconSize: Appearance.font.pixelSize.large
-                    color: Appearance.colors.colOnLayer2
+                    color: Appearance.colors.colBarInk
                 }
             }
         }
@@ -117,7 +118,7 @@ Item {
                     fill: 0
                     text: Appearance.m3colors.darkmode ? "light_mode" : "dark_mode"
                     iconSize: Appearance.font.pixelSize.large
-                    color: Appearance.colors.colOnLayer2
+                    color: Appearance.colors.colBarInk
                 }
             }
         }
@@ -127,30 +128,51 @@ Item {
             visible: Config.options.bar.utilButtons.showPerformanceProfileToggle
             sourceComponent: CircleUtilButton {
                 Layout.alignment: Qt.AlignVCenter
+                function labelFor(profile) {
+                    switch (profile) {
+                        case PowerProfile.PowerSaver: return Translation.tr("Power Saver")
+                        case PowerProfile.Balanced: return Translation.tr("Balanced")
+                        case PowerProfile.Performance: return Translation.tr("Performance")
+                    }
+                    return Translation.tr("Balanced")
+                }
                 onClicked: event => {
+                    let next = PowerProfile.Balanced
                     if (PowerProfiles.hasPerformanceProfile) {
                         switch(PowerProfiles.profile) {
-                            case PowerProfile.PowerSaver: PowerProfiles.profile = PowerProfile.Balanced
-                            break;
-                            case PowerProfile.Balanced: PowerProfiles.profile = PowerProfile.Performance
-                            break;
-                            case PowerProfile.Performance: PowerProfiles.profile = PowerProfile.PowerSaver
-                            break;
+                            case PowerProfile.PowerSaver: next = PowerProfile.Balanced; break;
+                            case PowerProfile.Balanced: next = PowerProfile.Performance; break;
+                            case PowerProfile.Performance: next = PowerProfile.PowerSaver; break;
                         }
                     } else {
-                        PowerProfiles.profile = PowerProfiles.profile == PowerProfile.Balanced ? PowerProfile.PowerSaver : PowerProfile.Balanced
+                        next = PowerProfiles.profile === PowerProfile.Balanced ? PowerProfile.PowerSaver : PowerProfile.Balanced
                     }
+                    PowerProfiles.profile = next
+                    const nextLabel = labelFor(next)
+                    Quickshell.execDetached([
+                        "notify-send",
+                        "-a", "Power Profile",
+                        "-r", "9910",
+                        "-t", "2000",
+                        "-u", "low",
+                        nextLabel,
+                        Translation.tr("Switched to %1 mode").arg(nextLabel)
+                    ])
                 }
                 MaterialSymbol {
                     horizontalAlignment: Qt.AlignHCenter
-                    fill: 0
+                    fill: PowerProfiles.profile !== PowerProfile.Balanced ? 1 : 0
                     text: switch(PowerProfiles.profile) {
                         case PowerProfile.PowerSaver: return "energy_savings_leaf"
                         case PowerProfile.Balanced: return "airwave"
                         case PowerProfile.Performance: return "local_fire_department"
                     }
                     iconSize: Appearance.font.pixelSize.large
-                    color: Appearance.colors.colOnLayer2
+                    color: switch(PowerProfiles.profile) {
+                        case PowerProfile.Performance: return Appearance.colors.colBarError
+                        case PowerProfile.PowerSaver: return Appearance.colors.colBarTertiary
+                        default: return Appearance.colors.colBarInk
+                    }
                 }
             }
         }

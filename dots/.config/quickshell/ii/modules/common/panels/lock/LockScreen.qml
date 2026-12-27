@@ -77,12 +77,6 @@ Scope {
 
             // Reset
             lockContext.reset();
-
-            // Post-unlock actions
-            if (lockContext.alsoInhibitIdle) {
-                lockContext.alsoInhibitIdle = false;
-                Idle.toggleInhibit(true);
-            }
         }
     }
 

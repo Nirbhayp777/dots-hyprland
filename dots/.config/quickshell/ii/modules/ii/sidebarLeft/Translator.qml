@@ -139,7 +139,7 @@ Item {
                             horizontalAlignment: Text.AlignHCenter
                             iconSize: Appearance.font.pixelSize.larger
                             text: "content_copy"
-                            color: copyButton.enabled ? Appearance.colors.colOnLayer1 : Appearance.colors.colSubtext
+                            color: copyButton.enabled ? Appearance.colors.colBarInk : Appearance.colors.colBarInkMuted
                         }
                         onClicked: {
                             Quickshell.clipboardText = outputCanvas.displayedText
@@ -155,7 +155,7 @@ Item {
                             horizontalAlignment: Text.AlignHCenter
                             iconSize: Appearance.font.pixelSize.larger
                             text: "travel_explore"
-                            color: searchButton.enabled ? Appearance.colors.colOnLayer1 : Appearance.colors.colSubtext
+                            color: searchButton.enabled ? Appearance.colors.colBarInk : Appearance.colors.colBarInkMuted
                         }
                         onClicked: {
                             let url = Config.options.search.engineBaseUrl + outputCanvas.displayedText;
@@ -194,7 +194,7 @@ Item {
                     horizontalAlignment: Text.AlignHCenter
                     iconSize: Appearance.font.pixelSize.larger
                     text: "content_paste"
-                    color: deleteButton.enabled ? Appearance.colors.colOnLayer1 : Appearance.colors.colSubtext
+                    color: deleteButton.enabled ? Appearance.colors.colBarInk : Appearance.colors.colBarInkMuted
                 }
                 onClicked: {
                     root.inputField.text = Quickshell.clipboardText
@@ -210,7 +210,7 @@ Item {
                     horizontalAlignment: Text.AlignHCenter
                     iconSize: Appearance.font.pixelSize.larger
                     text: "close"
-                    color: deleteButton.enabled ? Appearance.colors.colOnLayer1 : Appearance.colors.colSubtext
+                    color: deleteButton.enabled ? Appearance.colors.colBarInk : Appearance.colors.colBarInkMuted
                 }
                 onClicked: {
                     root.inputField.text = ""

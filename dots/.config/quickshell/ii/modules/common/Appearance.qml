@@ -196,6 +196,20 @@ Singleton {
         property color colErrorContainerHover: ColorUtils.mix(m3colors.m3errorContainer, m3colors.m3onErrorContainer, 0.90)
         property color colErrorContainerActive: ColorUtils.mix(m3colors.m3errorContainer, m3colors.m3onErrorContainer, 0.70)
         property color colOnErrorContainer: m3colors.m3onErrorContainer
+        // Bar (Media / Lock UI design language)
+        property color colBarSurface: "#000000"
+        property color colBarInk: m3colors.m3primary
+        property color colBarInkMuted: ColorUtils.transparentize(colBarInk, 0.20)
+        property color colBarHover: ColorUtils.transparentize(colBarInk, 0.88)
+        property color colBarPress: ColorUtils.transparentize(colBarInk, 0.78)
+        property color colBarTrack: ColorUtils.transparentize(colBarInk, 0.82)
+        property color colBarSubtleFill: ColorUtils.transparentize(colBarInk, 0.86)
+        property color colBarSeparator: ColorUtils.transparentize(colBarInk, 0.78)
+        property color colBarError: m3colors.m3error
+        property color colBarTertiary: m3colors.m3tertiary
+        property color colBarShadow: Qt.rgba(0, 0, 0, 0.24)
+        property color colBarBorder: ColorUtils.transparentize(colBarInk, 0.35)
+        property color colBarBorderSubtle: ColorUtils.transparentize(colBarInk, 0.65)
     }
 
     rounding: QtObject {

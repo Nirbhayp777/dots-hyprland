@@ -74,7 +74,7 @@ Item {
                 visible: root.node?.audio.muted ?? false
                 text: root.node?.isSink ? "volume_off" : "mic_off"
                 iconSize: 22
-                color: Appearance.colors.colOnLayer1
+                color: Appearance.colors.colBarInk
             }
         }
 
@@ -85,7 +85,7 @@ Item {
             StyledText {
                 Layout.fillWidth: true
                 font.pixelSize: Appearance.font.pixelSize.small
-                color: Appearance.colors.colSubtext
+                color: Appearance.colors.colBarInkMuted
                 elide: Text.ElideRight
                 text: {
                     // application.name -> description -> name
@@ -97,9 +97,18 @@ Item {
 
             StyledSlider {
                 id: slider
-                value: root.node?.audio.volume ?? 0
-                onMoved: root.node.audio.volume = value
+                value: root.node?.audio?.volume ?? 0
+                onMoved: {
+                    if (root.node?.audio) {
+                        root.node.audio.volume = value
+                    }
+                }
                 configuration: StyledSlider.Configuration.S
+                highlightColor: Appearance.colors.colBarInk
+                trackColor: Appearance.colors.colBarTrack
+                handleColor: Appearance.colors.colBarInk
+                dotColor: Appearance.colors.colBarInkMuted
+                dotColorHighlighted: Appearance.colors.colBarSurface
             }
         }
     }

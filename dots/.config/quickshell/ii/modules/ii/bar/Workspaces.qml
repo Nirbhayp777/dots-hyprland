@@ -96,7 +96,7 @@ ButtonMouseArea {
             id: occupiedIndicatorsBg
             anchors.fill: parent
             contentLayer: StyledRectangle.ContentLayer.Group
-            color: ColorUtils.transparentize(Appearance.m3colors.m3secondaryContainer, 0.4)
+            color: Appearance.colors.colBarSubtleFill
             visible: false
         }
 
@@ -178,7 +178,7 @@ ButtonMouseArea {
                 hover: root.containsMouse
                 press: root.containsPress
                 drag: true // There are too many layers so we need to force this to be a lil more opaque
-                contentColor: Appearance.colors.colPrimary
+                contentColor: Appearance.colors.colBarInk
             }
         }
 
@@ -196,8 +196,8 @@ ButtonMouseArea {
         Colorizer {
             z: 5
             anchors.fill: numbersGrid
-            colorizationColor: Appearance.colors.colOnPrimary
-            sourceColor: Appearance.colors.colOnSecondaryContainer
+            colorizationColor: Appearance.colors.colBarSurface
+            sourceColor: Appearance.colors.colBarInk
 
             source: activeIndicator
             maskEnabled: true
@@ -256,7 +256,7 @@ ButtonMouseArea {
                         sourceComponent: Colorizer {
                             implicitWidth: appIcon.implicitWidth
                             implicitHeight: appIcon.implicitHeight
-                            colorizationColor: Appearance.m3colors.darkmode ? Appearance.colors.colOnSecondaryContainer : Appearance.colors.colOnPrimary
+                            colorizationColor: Appearance.colors.colBarInk
                             colorization: Config.options.bar.workspaces.monochromeIcons ? 0.8 : 0.5
                             brightness: 0
                             source: appIcon
@@ -293,28 +293,17 @@ ButtonMouseArea {
 
         sourceComponent: Pill {
             anchors.centerIn: parent
-            property real undirectionalWidth: root.activeWorkspaceSize
-            property real undirectionalLength: {
-                const base = root.workspaceButtonWidth * Math.min(1.35, wsModel.shownCount); // Who tf only configures only 2 workspaces shown anyway?
-                if (root.vertical)
-                    return base;
-                return specialWsText.implicitWidth + undirectionalWidth;
-            }
-            color: Appearance.colors.colPrimary
+            color: Appearance.colors.colBarInk
 
-            implicitWidth: root.vertical ? undirectionalWidth : undirectionalLength
-            implicitHeight: root.vertical ? undirectionalLength : undirectionalWidth
+            implicitWidth: root.activeWorkspaceSize
+            implicitHeight: root.activeWorkspaceSize
 
             StyledText {
                 id: specialWsText
                 anchors.centerIn: parent
-                text: (!root.vertical ? wsModel.specialWorkspaceName : "S")
-                color: Appearance.colors.colOnPrimary
+                text: "★"
+                color: Appearance.colors.colBarSurface
                 font.pixelSize: root.specialTextSize
-            }
-
-            Behavior on undirectionalLength {
-                animation: Appearance.animation.elementMoveEnter.numberAnimation.createObject(this)
             }
         }
     }
@@ -369,7 +358,7 @@ ButtonMouseArea {
         id: wsNum
         property bool hasBiggestWindow: !!wsModel.biggestWindow[index]
         property int wsId: wsModel.getWorkspaceIdAt(index)
-        property color contentColor: (wsModel.occupied[wsNum.index] && wsId !== wsModel.fakeWorkspace) ? Appearance.colors.colOnSecondaryContainer : Appearance.colors.colOnLayer1Inactive
+        property color contentColor: (wsModel.occupied[wsNum.index] && wsId !== wsModel.fakeWorkspace) ? Appearance.colors.colBarInk : Appearance.colors.colBarInkMuted
         property bool showingNumbers: {
             if (root.superPressAndHeld)
                 return true;
@@ -430,7 +419,7 @@ ButtonMouseArea {
 
             contentLayer: StyledRectangle.ContentLayer.Group
             radius: indicatorThickness / 2
-            color: Appearance.colors.colPrimary
+            color: Appearance.colors.colBarInk
 
             x: root.vertical ? null : indicatorPosition
             y: root.vertical ? indicatorPosition : null

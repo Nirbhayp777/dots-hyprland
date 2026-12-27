@@ -19,11 +19,12 @@ Item { // Model indicator
         MaterialSymbol {
             text: root.icon
             iconSize: Appearance.font.pixelSize.normal
+            color: Appearance.colors.colBarInkMuted
         }
         StyledText {
             id: providerName
             font.pixelSize: Appearance.font.pixelSize.smaller
-            color: Appearance.m3colors.m3onSurface
+            color: Appearance.colors.colBarInk
             elide: Text.ElideRight
             text: root.text
             animateChange: true

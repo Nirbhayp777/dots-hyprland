@@ -3,6 +3,7 @@ import qs.modules.common
 import qs.modules.common.functions
 import QtQuick
 import QtQuick.Layouts
+import Qt5Compat.GraphicalEffects
 import Quickshell
 import Quickshell.Services.Notifications
 
@@ -113,16 +114,25 @@ MouseArea { // Notification group area
         }
     }
 
-    StyledRectangularShadow {
-        target: background
+    DropShadow {
+        anchors.fill: background
+        source: background
+        horizontalOffset: 0
+        verticalOffset: 8
+        radius: 20
+        samples: 41
+        color: Appearance.colors.colBarShadow
+        cached: true
         visible: popup
     }
     Rectangle { // Background of the notification
         id: background
         anchors.left: parent.left
         width: parent.width
-        color: popup ? Appearance.colors.colBackgroundSurfaceContainer : Appearance.colors.colLayer2
-        radius: Appearance.rounding.normal
+        color: popup ? Appearance.colors.colBarSurface : "transparent"
+        radius: 20
+        border.width: popup ? 2 : 0
+        border.color: Appearance.colors.colBarBorder
         anchors.leftMargin: root.xOffset
 
         Behavior on anchors.leftMargin {
@@ -197,8 +207,8 @@ MouseArea { // Notification group area
                                 topRow.fontSize :
                                 Appearance.font.pixelSize.small
                             color: topRow.showAppName ?
-                                Appearance.colors.colSubtext :
-                                Appearance.colors.colOnLayer2
+                                Appearance.colors.colBarInkMuted :
+                                Appearance.colors.colBarInk
                         }
                         StyledText {
                             id: timeText
@@ -207,7 +217,7 @@ MouseArea { // Notification group area
                             horizontalAlignment: Text.AlignLeft
                             text: NotificationUtils.getFriendlyNotifTimeString(notificationGroup?.time)
                             font.pixelSize: topRow.fontSize
-                            color: Appearance.colors.colSubtext
+                            color: Appearance.colors.colBarInkMuted
                         }
                     }
                     NotificationGroupExpandButton {

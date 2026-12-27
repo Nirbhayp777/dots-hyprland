@@ -9,7 +9,9 @@ import QtQuick.Layouts
 RippleButton {
     id: root
     property string displayText: ""
-    colBackground: Appearance.colors.colLayer2
+    colBackground: "transparent"
+    colBackgroundHover: Appearance.colors.colBarHover
+    colRipple: Appearance.colors.colBarPress
 
     implicitWidth: contentItem.implicitWidth + horizontalPadding * 2
     implicitHeight: contentItem.implicitHeight + verticalPadding * 2
@@ -27,14 +29,14 @@ RippleButton {
                 Layout.alignment: Qt.AlignVCenter
                 Layout.leftMargin: 5
                 text: root.displayText
-                color: Appearance.colors.colOnLayer2
+                color: Appearance.colors.colBarInk
                 font.pixelSize: Appearance.font.pixelSize.small
             }
             MaterialSymbol {
                 Layout.alignment: Qt.AlignVCenter
                 iconSize: Appearance.font.pixelSize.hugeass
                 text: "arrow_drop_down"
-                color: Appearance.colors.colOnLayer2
+                color: Appearance.colors.colBarInk
             }
         }
     }

@@ -50,7 +50,8 @@ Item {
                 anchors.right: parent.right
                 anchors.bottom: parent.bottom
                 implicitHeight: todoContentRowLayout.implicitHeight
-                color: Appearance.colors.colLayer2
+                color: "transparent"
+                border.width: 0
                 radius: Appearance.rounding.small
 
                 ColumnLayout {
@@ -64,6 +65,7 @@ Item {
                         Layout.leftMargin: 10
                         Layout.rightMargin: 10
                         Layout.topMargin: todoListItemPadding
+                        color: Appearance.colors.colBarInk
                         text: todoItem.modelData.content
                         wrapMode: Text.Wrap
                     }
@@ -87,7 +89,7 @@ Item {
                                 horizontalAlignment: Text.AlignHCenter
                                 text: todoItem.modelData.done ? "remove_done" : "check"
                                 iconSize: Appearance.font.pixelSize.larger
-                                color: Appearance.colors.colOnLayer1
+                                color: Appearance.colors.colBarInk
                             }
                         }
                         TodoItemActionButton {
@@ -100,7 +102,7 @@ Item {
                                 horizontalAlignment: Text.AlignHCenter
                                 text: "delete_forever"
                                 iconSize: Appearance.font.pixelSize.larger
-                                color: Appearance.colors.colOnLayer1
+                                color: Appearance.colors.colBarInk
                             }
                         }
                     }
@@ -126,13 +128,13 @@ Item {
             MaterialSymbol {
                 Layout.alignment: Qt.AlignHCenter
                 iconSize: 55
-                color: Appearance.m3colors.m3outline
+                color: Appearance.colors.colBarInkMuted
                 text: emptyPlaceholderIcon
             }
             StyledText {
                 Layout.alignment: Qt.AlignHCenter
                 font.pixelSize: Appearance.font.pixelSize.normal
-                color: Appearance.m3colors.m3outline
+                color: Appearance.colors.colBarInkMuted
                 horizontalAlignment: Text.AlignHCenter
                 text: emptyPlaceholderText
             }

@@ -16,15 +16,21 @@ RippleButton {
 
     toggled: (isToday == 1)
     buttonRadius: Appearance.rounding.small
+    colBackground: "transparent"
+    colBackgroundHover: Appearance.colors.colBarHover
+    colRipple: Appearance.colors.colBarPress
+    colBackgroundToggled: Appearance.colors.colBarInk
+    colBackgroundToggledHover: Appearance.colors.colBarInk
+    colRippleToggled: Appearance.colors.colBarPress
     
     contentItem: StyledText {
         anchors.fill: parent
         text: day
         horizontalAlignment: Text.AlignHCenter
         font.weight: bold ? Font.DemiBold : Font.Normal
-        color: (isToday == 1) ? Appearance.m3colors.m3onPrimary : 
-            (isToday == 0) ? Appearance.colors.colOnLayer1 : 
-            Appearance.colors.colOutlineVariant
+        color: (isToday == 1) ? Appearance.colors.colBarSurface : 
+            (isToday == 0) ? Appearance.colors.colBarInk : 
+            Appearance.colors.colBarInkMuted
 
         Behavior on color {
             animation: Appearance.animation.elementMoveFast.colorAnimation.createObject(this)

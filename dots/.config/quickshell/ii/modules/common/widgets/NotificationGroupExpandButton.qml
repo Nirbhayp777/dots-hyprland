@@ -16,9 +16,9 @@ RippleButton { // Expand button
     Layout.fillHeight: false
 
     buttonRadius: Appearance.rounding.full
-    colBackground: ColorUtils.mix(Appearance?.colors.colLayer2, Appearance?.colors.colLayer2Hover, 0.5)
-    colBackgroundHover: Appearance?.colors.colLayer2Hover ?? "#E5DFED"
-    colRipple: Appearance?.colors.colLayer2Active ?? "#D6CEE2"
+    colBackground: "transparent"
+    colBackgroundHover: Appearance.colors.colBarHover
+    colRipple: Appearance.colors.colBarPress
 
     contentItem: Item {
         anchors.centerIn: parent
@@ -32,11 +32,12 @@ RippleButton { // Expand button
                 visible: root.count > 1
                 text: root.count
                 font.pixelSize: root.fontSize
+                color: Appearance.colors.colBarInk
             }
             MaterialSymbol {
                 text: "keyboard_arrow_down"
                 iconSize: root.iconSize
-                color: Appearance.colors.colOnLayer2
+                color: Appearance.colors.colBarInk
                 rotation: expanded ? 180 : 0
                 Behavior on rotation {
                     animation: Appearance.animation.elementMoveFast.numberAnimation.createObject(this)

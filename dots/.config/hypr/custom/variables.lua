@@ -1,1 +1,2 @@
-
+fileManager = "thunar"
+browser = "firefox"

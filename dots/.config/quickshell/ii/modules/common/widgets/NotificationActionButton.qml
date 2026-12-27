@@ -12,13 +12,13 @@ RippleButton {
     leftPadding: 15
     rightPadding: 15
     buttonRadius: Appearance.rounding.small
-    colBackground: (urgency == NotificationUrgency.Critical) ? Appearance.colors.colSecondaryContainer : Appearance.colors.colLayer4
-    colBackgroundHover: (urgency == NotificationUrgency.Critical) ? Appearance.colors.colSecondaryContainerHover : Appearance.colors.colLayer4Hover
-    colRipple: (urgency == NotificationUrgency.Critical) ? Appearance.colors.colSecondaryContainerActive : Appearance.colors.colLayer4Active
+    colBackground: (urgency == NotificationUrgency.Critical) ? Appearance.colors.colBarError : "transparent"
+    colBackgroundHover: (urgency == NotificationUrgency.Critical) ? Appearance.colors.colBarError : Appearance.colors.colBarHover
+    colRipple: Appearance.colors.colBarPress
 
     contentItem: StyledText {
         horizontalAlignment: Text.AlignHCenter
         text: buttonText
-        color: (urgency == NotificationUrgency.Critical) ? Appearance.m3colors.m3onSurfaceVariant : Appearance.m3colors.m3onSurface
+        color: (urgency == NotificationUrgency.Critical) ? Appearance.colors.colBarSurface : Appearance.colors.colBarInk
     }
 }

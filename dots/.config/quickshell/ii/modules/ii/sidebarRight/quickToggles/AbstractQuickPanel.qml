@@ -4,8 +4,9 @@ import qs.modules.common
 Rectangle {
     id: root
 
-    radius: Appearance.rounding.normal
-    color: Appearance.colors.colLayer1
+    radius: 12
+    color: "transparent"
+    border.width: 0
 
     signal openAudioOutputDialog()
     signal openAudioInputDialog()

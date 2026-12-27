@@ -18,15 +18,15 @@ RippleButton {
 
     background.anchors.fill: button
     buttonRadius: Appearance.rounding.full
-    colBackground: Appearance.colors.colLayer2
-    colBackgroundHover: Appearance.colors.colLayer2Hover
-    colRipple: Appearance.colors.colLayer2Active
+    colBackground: "transparent"
+    colBackgroundHover: Appearance.colors.colBarHover
+    colRipple: Appearance.colors.colBarPress
 
     contentItem: StyledText {
         text: buttonText
         horizontalAlignment: Text.AlignHCenter
         font.pixelSize: Appearance.font.pixelSize.larger
-        color: Appearance.colors.colOnLayer1
+        color: Appearance.colors.colBarInk
     }
 
     StyledToolTip {

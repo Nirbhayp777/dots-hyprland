@@ -15,16 +15,16 @@ Row {
         font.weight: Font.DemiBold
         text: root.icon
         iconSize: Appearance.font.pixelSize.large
-        color: Appearance.colors.colOnSurfaceVariant
+        color: Appearance.colors.colBarInk
     }
 
     StyledText {
         anchors.verticalCenter: parent.verticalCenter
         text: root.label
         font {
-            weight: Font.DemiBold
+            weight: Font.Bold
             pixelSize: Appearance.font.pixelSize.normal
         }
-        color: Appearance.colors.colOnSurfaceVariant
+        color: Appearance.colors.colBarInk
     }
 }

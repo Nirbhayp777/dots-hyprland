@@ -10,9 +10,9 @@ RippleButton {
     required property bool input
 
     buttonRadius: Appearance.rounding.small
-    colBackground: Appearance.colors.colLayer2
-    colBackgroundHover: Appearance.colors.colLayer2Hover
-    colRipple: Appearance.colors.colLayer2Active
+    colBackground: "transparent"
+    colBackgroundHover: Appearance.colors.colBarHover
+    colRipple: Appearance.colors.colBarPress
 
     implicitHeight: contentItem.implicitHeight + 6 * 2
     implicitWidth: contentItem.implicitWidth + 6 * 2
@@ -26,7 +26,7 @@ RippleButton {
             Layout.alignment: Qt.AlignVCenter
             Layout.fillWidth: false
             Layout.leftMargin: 5
-            color: Appearance.colors.colOnLayer2
+            color: Appearance.colors.colBarInk
             iconSize: Appearance.font.pixelSize.hugeass
             text: input ? "mic_external_on" : "media_output"
         }
@@ -40,14 +40,14 @@ RippleButton {
                 elide: Text.ElideRight
                 font.pixelSize: Appearance.font.pixelSize.normal
                 text: input ? Translation.tr("Input") : Translation.tr("Output")
-                color: Appearance.colors.colOnLayer2
+                color: Appearance.colors.colBarInk
             }
             StyledText {
                 Layout.fillWidth: true
                 elide: Text.ElideRight
                 font.pixelSize: Appearance.font.pixelSize.smaller
                 text: (input ? Pipewire.defaultAudioSource?.description : Pipewire.defaultAudioSink?.description) ?? Translation.tr("Unknown")
-                color: Appearance.m3colors.m3outline
+                color: Appearance.colors.colBarInkMuted
                 animateChange: true
             }
         }

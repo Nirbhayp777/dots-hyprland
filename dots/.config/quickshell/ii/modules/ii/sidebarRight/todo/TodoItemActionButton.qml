@@ -17,12 +17,15 @@ RippleButton {
     }
 
     buttonRadius: Appearance.rounding.small
+    colBackground: "transparent"
+    colBackgroundHover: Appearance.colors.colBarHover
+    colRipple: Appearance.colors.colBarPress
 
     contentItem: StyledText {
         text: buttonText
         horizontalAlignment: Text.AlignHCenter
         font.pixelSize: Appearance.font.pixelSize.larger
-        color: Appearance.colors.colOnLayer1
+        color: Appearance.colors.colBarInk
     }
 
     StyledToolTip {

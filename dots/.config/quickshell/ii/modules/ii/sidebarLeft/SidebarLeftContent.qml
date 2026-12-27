@@ -1,6 +1,7 @@
 import qs.services
 import qs.modules.common
 import qs.modules.common.widgets
+import qs.modules.ii.bar
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
@@ -12,12 +13,10 @@ Item {
     required property var scopeRoot
     property int sidebarPadding: 10
     anchors.fill: parent
-    property bool aiChatEnabled: Config.options.policies.ai !== 0
     property bool translatorEnabled: Config.options.sidebar.translator.enable
     property bool animeEnabled: Config.options.policies.weeb !== 0
     property bool animeCloset: Config.options.policies.weeb === 2
     property var tabButtonList: [
-        ...(root.aiChatEnabled ? [{"icon": "neurology", "name": Translation.tr("Intelligence")}] : []),
         ...(root.translatorEnabled ? [{"icon": "translate", "name": Translation.tr("Translator")}] : []),
         ...((root.animeEnabled && !root.animeCloset) ? [{"icon": "bookmark_heart", "name": Translation.tr("Anime")}] : [])
     ]
@@ -47,10 +46,36 @@ Item {
         }
         spacing: sidebarPadding
 
+        // Clean single-tab header following active-color + black design
+        Item {
+            visible: root.tabButtonList.length === 1
+            Layout.fillWidth: true
+            Layout.preferredHeight: 38
+
+            StyledText {
+                anchors.centerIn: parent
+                text: root.tabButtonList.length > 0 ? root.tabButtonList[0].name : ""
+                font.pixelSize: Appearance.font.pixelSize.large
+                font.weight: Font.DemiBold
+                font.letterSpacing: 0.4
+                color: Appearance.colors.colBarInk
+            }
+
+            Rectangle {
+                anchors.horizontalCenter: parent.horizontalCenter
+                anchors.bottom: parent.bottom
+                width: 36
+                height: 2
+                radius: 1
+                color: Appearance.colors.colPrimary
+            }
+        }
+
         Toolbar {
-            visible: tabButtonList.length > 0
+            visible: root.tabButtonList.length > 1
             Layout.alignment: Qt.AlignHCenter
             enableShadow: false
+            colBackground: "transparent"
             ToolbarTabBar {
                 id: tabBar
                 Layout.alignment: Qt.AlignHCenter
@@ -64,8 +89,9 @@ Item {
             Layout.fillHeight: true
             implicitWidth: swipeView.implicitWidth
             implicitHeight: swipeView.implicitHeight
-            radius: Appearance.rounding.normal
-            color: Appearance.colors.colLayer1
+            radius: 12
+            color: "transparent"
+            border.width: 0
 
             SwipeView { // Content pages
                 id: swipeView
@@ -84,18 +110,13 @@ Item {
                 }
 
                 contentChildren: [
-                    ...(root.aiChatEnabled ? [aiChat.createObject()] : []),
                     ...(root.translatorEnabled ? [translator.createObject()] : []),
-                    ...((root.tabButtonList.length === 0 || (!root.aiChatEnabled && !root.translatorEnabled && root.animeCloset)) ? [placeholder.createObject()] : []),
-                    ...(root.animeEnabled ? [anime.createObject()] : []),
+                    ...((root.tabButtonList.length === 0 || (!root.translatorEnabled && root.animeCloset)) ? [placeholder.createObject()] : []),
+                    ...((root.animeEnabled && !root.animeCloset) ? [anime.createObject()] : []),
                 ]
             }
         }
 
-        Component {
-            id: aiChat
-            AiChat {}
-        }
         Component {
             id: translator
             Translator {}
@@ -110,7 +131,7 @@ Item {
                 StyledText {
                     anchors.centerIn: parent
                     text: root.animeCloset ? Translation.tr("Nothing") : Translation.tr("Enjoy your empty sidebar...")
-                    color: Appearance.colors.colSubtext
+                    color: Appearance.colors.colBarInkMuted
                 }
             }
         }

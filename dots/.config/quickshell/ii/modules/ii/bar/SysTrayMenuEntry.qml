@@ -20,7 +20,12 @@ RippleButton {
     signal dismiss()
     signal openSubmenu(handle: QsMenuHandle)
 
-    colBackground: menuEntry.isSeparator ? Appearance.m3colors.m3outlineVariant : ColorUtils.transparentize(Appearance.colors.colLayer0)
+    colBackground: menuEntry.isSeparator ? Appearance.colors.colBarSeparator : "transparent"
+    colBackgroundHover: Appearance.colors.colBarHover
+    colRipple: Appearance.colors.colBarPress
+    colBackgroundToggled: Appearance.colors.colBarInk
+    colBackgroundToggledHover: Appearance.colors.colBarInk
+    colRippleToggled: Appearance.colors.colBarPress
     enabled: !menuEntry.isSeparator
     opacity: 1
 
@@ -85,6 +90,7 @@ RippleButton {
                 sourceComponent: MaterialSymbol {
                     text: root.menuEntry.checkState === Qt.PartiallyChecked ? "check_indeterminate_small" : "check"
                     iconSize: 20
+                    color: Appearance.colors.colBarInk
                 }
             }
         }
@@ -111,6 +117,7 @@ RippleButton {
             id: label
             text: root.menuEntry.text
             font.pixelSize: Appearance.font.pixelSize.smallie
+            color: Appearance.colors.colBarInk
             Layout.fillWidth: true
         }
 
@@ -120,6 +127,7 @@ RippleButton {
             sourceComponent: MaterialSymbol {
                 text: "chevron_right"
                 iconSize: 20
+                color: Appearance.colors.colBarInkMuted
             }
         }
     }

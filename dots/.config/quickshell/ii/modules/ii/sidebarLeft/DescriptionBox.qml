@@ -16,7 +16,8 @@ Item { // Tag suggestion description
 
     Rectangle {
         id: tagDescriptionBackground
-        color: Appearance.colors.colLayer2
+        color: "transparent"
+        border.width: 0
         anchors.fill: parent
         radius: Appearance.rounding.verysmall
         implicitHeight: descriptionRow.implicitHeight + 5 * 2
@@ -34,7 +35,7 @@ Item { // Tag suggestion description
                 id: tagDescriptionText
                 Layout.fillWidth: true
                 font.pixelSize: Appearance.font.pixelSize.smaller
-                color: Appearance.colors.colOnLayer2
+                color: Appearance.colors.colBarInk
                 wrapMode: Text.Wrap
             }
             KeyboardKey {
@@ -49,6 +50,7 @@ Item { // Tag suggestion description
                 visible: root.showArrows && root.showTab
                 text: Translation.tr("or")
                 font.pixelSize: Appearance.font.pixelSize.smaller
+                color: Appearance.colors.colBarInkMuted
             }
             KeyboardKey {
                 id: tagDescriptionKey

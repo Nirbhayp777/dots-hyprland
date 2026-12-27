@@ -11,6 +11,7 @@ import qs.services
 import qs.modules.common
 import qs.modules.common.widgets
 import qs.modules.common.functions
+import qs.modules.ii.bar
 
 Item { // Wrapper
     id: root
@@ -97,21 +98,30 @@ Item { // Wrapper
         }
     }
 
-    StyledRectangularShadow {
-        target: searchWidgetContent
+    DropShadow {
+        anchors.fill: searchWidgetContent
+        source: searchWidgetContent
+        horizontalOffset: 0
+        verticalOffset: 8
+        radius: 20
+        samples: 41
+        color: Appearance.colors.colBarShadow
+        cached: true
     }
     Rectangle { // Background
         id: searchWidgetContent
         anchors {
             top: parent.top
             horizontalCenter: parent.horizontalCenter
-            topMargin: Appearance.sizes.elevationMargin
+            topMargin: Math.max(Appearance.sizes.elevationMargin, 28)
         }
         clip: true
         implicitWidth: columnLayout.implicitWidth
         implicitHeight: columnLayout.implicitHeight
-        radius: searchBar.height / 2 + searchBar.verticalPadding
-        color: Appearance.colors.colBackgroundSurfaceContainer
+        radius: root.showResults ? 20 : (searchBar.height / 2 + searchBar.verticalPadding)
+        color: Appearance.colors.colBarSurface
+        border.width: 2
+        border.color: Appearance.colors.colBarBorder
 
         Behavior on implicitHeight {
             id: searchHeightBehavior
@@ -150,12 +160,11 @@ Item { // Wrapper
                 }
             }
 
-            Rectangle {
-                // Separator
+            FadingSeparator {
                 visible: root.showResults
                 Layout.fillWidth: true
-                height: 1
-                color: Appearance.colors.colOutlineVariant
+                Layout.leftMargin: 8
+                Layout.rightMargin: 8
             }
 
             ListView { // App results

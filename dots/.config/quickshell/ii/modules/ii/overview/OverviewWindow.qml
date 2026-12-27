@@ -66,6 +66,7 @@ Item { // Window
     property real bottomRightRadius
 
     layer.enabled: true
+    layer.smooth: true
     layer.effect: OpacityMask {
         maskSource: Rectangle {
             width: root.width
@@ -90,11 +91,23 @@ Item { // Window
         animation: Appearance.animation.elementMoveEnter.numberAnimation.createObject(this)
     }
 
+    Rectangle { // Fallback card background when screencopy fails
+        anchors.fill: parent
+        topLeftRadius: root.topLeftRadius
+        topRightRadius: root.topRightRadius
+        bottomRightRadius: root.bottomRightRadius
+        bottomLeftRadius: root.bottomLeftRadius
+        color: Appearance.colors.colBarSubtleFill
+        border.color: Appearance.colors.colBarBorderSubtle
+        border.width: 1
+    }
+
     ScreencopyView {
         id: windowPreview
         anchors.fill: parent
         captureSource: GlobalStates.overviewOpen ? root.toplevel : null
         live: true
+        smooth: true
 
         // Color overlay for interactions
         Rectangle {
@@ -103,11 +116,11 @@ Item { // Window
             topRightRadius: root.topRightRadius
             bottomRightRadius: root.bottomRightRadius
             bottomLeftRadius: root.bottomLeftRadius
-            color: pressed ? ColorUtils.transparentize(Appearance.colors.colLayer2Active, 0.5) : 
-                hovered ? ColorUtils.transparentize(Appearance.colors.colLayer2Hover, 0.7) : 
-                ColorUtils.transparentize(Appearance.colors.colLayer2)
-            border.color : ColorUtils.transparentize(Appearance.m3colors.m3outline, 0.88)
-            border.width : 1
+            color: pressed ? Appearance.colors.colBarPress : 
+                hovered ? Appearance.colors.colBarHover : 
+                "transparent"
+            border.color : ColorUtils.transparentize(Appearance.colors.colBarInk, 0.72)
+            border.width : hovered ? 1 : 0
         }
 
         StyledImage {
@@ -128,6 +141,10 @@ Item { // Window
                 return baseSize * (root.compactMode ? root.iconToWindowRatioCompact : root.iconToWindowRatio);
             }
             mipmap: true
+            smooth: true
+            antialiasing: true
+            sourceSize.width: Math.max(64, Math.ceil(iconSize * 2))
+            sourceSize.height: Math.max(64, Math.ceil(iconSize * 2))
             Layout.alignment: Qt.AlignHCenter
             source: root.iconPath
             width: iconSize

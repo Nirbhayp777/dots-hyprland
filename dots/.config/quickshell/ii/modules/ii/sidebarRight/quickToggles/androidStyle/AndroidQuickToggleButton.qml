@@ -59,14 +59,16 @@ GroupButton {
     horizontalPadding: padding
     verticalPadding: padding
 
-    colBackground: Appearance.colors.colLayer2
-    colBackgroundToggled: (altAction && expandedSize) ? Appearance.colors.colLayer2 : Appearance.colors.colPrimary
-    colBackgroundToggledHover: (altAction && expandedSize) ? Appearance.colors.colLayer2Hover : Appearance.colors.colPrimaryHover
-    colBackgroundToggledActive: (altAction && expandedSize) ? Appearance.colors.colLayer2Active : Appearance.colors.colPrimaryActive
+    colBackground: "transparent"
+    colBackgroundHover: Appearance.colors.colBarHover
+    colBackgroundActive: Appearance.colors.colBarPress
+    colBackgroundToggled: (altAction && expandedSize) ? "transparent" : Appearance.colors.colBarInk
+    colBackgroundToggledHover: (altAction && expandedSize) ? Appearance.colors.colBarHover : Appearance.colors.colBarInk
+    colBackgroundToggledActive: Appearance.colors.colBarPress
     buttonRadius: toggled ? Appearance.rounding.large : height / 2
     buttonRadiusPressed: Appearance.rounding.normal
-    property color colText: (toggled && !(altAction && expandedSize) && enabled) ? Appearance.colors.colOnPrimary : ColorUtils.transparentize(Appearance.colors.colOnLayer2, enabled ? 0 : 0.7)
-    property color colIcon: expandedSize ? ((root.toggled) ? Appearance.colors.colOnPrimary : Appearance.colors.colOnLayer3) : colText
+    property color colText: (toggled && !(altAction && expandedSize) && enabled) ? Appearance.colors.colBarSurface : ColorUtils.transparentize(Appearance.colors.colBarInk, enabled ? 0 : 0.7)
+    property color colIcon: expandedSize ? ((root.toggled) ? Appearance.colors.colBarSurface : Appearance.colors.colBarInk) : colText
 
     onClicked: {
         if (root.expandedSize && root.altAction) root.altAction();
@@ -104,7 +106,7 @@ GroupButton {
                 implicitWidth: height
                 radius: root.radius - root.verticalPadding
                 color: {
-                    const baseColor = root.toggled ? Appearance.colors.colPrimary : Appearance.colors.colLayer3
+                    const baseColor = root.toggled ? Appearance.colors.colBarInk : "transparent"
                     const transparentizeAmount = (root.altAction && root.expandedSize) ? 0 : 1
                     return ColorUtils.transparentize(baseColor, transparentizeAmount)
                 }

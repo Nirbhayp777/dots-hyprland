@@ -1,7 +1,11 @@
 # Commands to run in interactive sessions can go here
 if status is-interactive
-    # No greeting
-    set fish_greeting
+    # Greeting with Arch logo
+    function fish_greeting
+        if command -q fastfetch
+            fastfetch
+        end
+    end
 
     # Use starship
     function starship_transient_prompt_func

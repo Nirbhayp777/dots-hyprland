@@ -65,6 +65,8 @@ RowLayout {
         implicitHeight: 40
         focus: GlobalStates.overviewOpen
         font.pixelSize: Appearance.font.pixelSize.small
+        color: Appearance.colors.colBarInk
+        placeholderTextColor: Appearance.colors.colBarInkMuted
         placeholderText: Translation.tr("Search, calculate or run")
         implicitWidth: root.searchingText == "" ? Appearance.sizes.searchWidthCollapsed : Appearance.sizes.searchWidth
 
@@ -109,6 +111,7 @@ RowLayout {
             Quickshell.execDetached(["qs", "-p", Quickshell.shellPath(""), "ipc", "call", "region", "search"]);
         }
         text: "image_search"
+        colText: Appearance.colors.colBarInk
         StyledToolTip {
             text: Translation.tr("Google Lens")
         }
@@ -127,7 +130,7 @@ RowLayout {
             text: Translation.tr("Recognize music")
         }
 
-        colText: toggled ? Appearance.colors.colOnPrimary : Appearance.colors.colOnSurfaceVariant
+        colText: toggled ? Appearance.colors.colBarSurface : Appearance.colors.colBarInk
         background: MaterialShape {
             RotationAnimation on rotation {
                 running: songRecButton.toggled
@@ -146,9 +149,9 @@ RowLayout {
             }
             color: {
                 if (songRecButton.toggled) {
-                    return songRecButton.hovered ? Appearance.colors.colPrimaryHover : Appearance.colors.colPrimary
+                    return Appearance.colors.colBarInk
                 } else {
-                    return songRecButton.hovered ? Appearance.colors.colSurfaceContainerHigh : ColorUtils.transparentize(Appearance.colors.colSurfaceContainerHigh)
+                    return songRecButton.hovered ? Appearance.colors.colBarHover : "transparent"
                 }
             }
             Behavior on color {

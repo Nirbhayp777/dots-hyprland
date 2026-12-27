@@ -29,7 +29,7 @@ AbstractQuickPanel {
     readonly property real baseCellHeight: 56
 
     // Toggles
-    readonly property list<string> availableToggleTypes: ["network", "bluetooth", "idleInhibitor", "easyEffects", "nightLight", "darkMode", "cloudflareWarp", "gameMode", "screenSnip", "colorPicker", "onScreenKeyboard", "mic", "audio", "notifications", "powerProfile","musicRecognition", "antiFlashbang"]
+    readonly property list<string> availableToggleTypes: ["network", "bluetooth", "nightLight", "darkMode", "cloudflareWarp", "screenSnip", "colorPicker", "onScreenKeyboard", "mic", "audio", "notifications", "powerProfile","musicRecognition", "antiFlashbang"]
     readonly property int columns: Config.options.sidebar.quickToggles.android.columns
     readonly property list<var> toggles: Config.ready ? Config.options.sidebar.quickToggles.android.toggles : []
     readonly property list<var> toggleRows: toggleRowsForList(toggles)
@@ -109,20 +109,6 @@ AbstractQuickPanel {
                         }
                     }
                 }
-            }
-        }
-
-        FadeLoader {
-            shown: root.editMode
-            anchors {
-                left: parent.left
-                right: parent.right
-                leftMargin: root.baseCellHeight / 2
-                rightMargin: root.baseCellHeight / 2
-            }
-            sourceComponent: Rectangle {
-                implicitHeight: 1
-                color: Appearance.colors.colOutlineVariant
             }
         }
 

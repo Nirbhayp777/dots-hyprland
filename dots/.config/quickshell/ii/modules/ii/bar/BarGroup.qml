@@ -19,8 +19,9 @@ Item {
             leftMargin: root.vertical ? 4 : 0
             rightMargin: root.vertical ? 4 : 0
         }
-        color: Config.options?.bar.borderless ? "transparent" : Appearance.colors.colLayer1
-        radius: Appearance.rounding.small
+        color: Config.options?.bar.borderless ? "transparent" : Appearance.colors.colBarSubtleFill
+        radius: Math.max(0, Appearance.rounding.windowRounding - 4)
+        border.width: 0
     }
 
     GridLayout {

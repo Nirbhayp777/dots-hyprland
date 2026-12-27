@@ -5,6 +5,7 @@ import qs.modules.common.widgets
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
+import Qt5Compat.GraphicalEffects
 import Quickshell
 import Quickshell.Io
 import Quickshell.Wayland
@@ -161,22 +162,32 @@ Scope {
 
                         Item {
                             id: protectionMessageWrapper
+                            readonly property real shadowMargin: Math.max(Appearance.sizes.elevationMargin, 28)
                             anchors.horizontalCenter: parent.horizontalCenter
-                            implicitHeight: protectionMessageBackground.implicitHeight
-                            implicitWidth: protectionMessageBackground.implicitWidth
+                            implicitHeight: protectionMessageBackground.implicitHeight + 2 * shadowMargin
+                            implicitWidth: protectionMessageBackground.implicitWidth + 2 * shadowMargin
                             opacity: root.protectionMessage !== "" ? 1 : 0
 
-                            StyledRectangularShadow {
-                                target: protectionMessageBackground
+                            DropShadow {
+                                anchors.fill: protectionMessageBackground
+                                source: protectionMessageBackground
+                                horizontalOffset: 0
+                                verticalOffset: 8
+                                radius: 20
+                                samples: 41
+                                color: Appearance.colors.colBarShadow
+                                cached: true
                             }
                             Rectangle {
                                 id: protectionMessageBackground
                                 anchors.centerIn: parent
-                                color: Appearance.m3colors.m3error
+                                color: Appearance.colors.colBarSurface
+                                border.width: 2
+                                border.color: Appearance.colors.colBarError
                                 property real padding: 10
                                 implicitHeight: protectionMessageRowLayout.implicitHeight + padding * 2
                                 implicitWidth: protectionMessageRowLayout.implicitWidth + padding * 2
-                                radius: Appearance.rounding.normal
+                                radius: 20
 
                                 RowLayout {
                                     id: protectionMessageRowLayout
@@ -185,12 +196,12 @@ Scope {
                                         id: protectionMessageIcon
                                         text: "dangerous"
                                         iconSize: Appearance.font.pixelSize.hugeass
-                                        color: Appearance.m3colors.m3onError
+                                        color: Appearance.colors.colBarError
                                     }
                                     StyledText {
                                         id: protectionMessageTextWidget
                                         horizontalAlignment: Text.AlignHCenter
-                                        color: Appearance.m3colors.m3onError
+                                        color: Appearance.colors.colBarError
                                         wrapMode: Text.Wrap
                                         text: root.protectionMessage
                                     }

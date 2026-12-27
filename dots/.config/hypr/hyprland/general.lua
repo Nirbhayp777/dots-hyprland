@@ -102,7 +102,7 @@ hl.config({
         -- Dim
         dim_inactive = true,
         dim_strength = 0.05,
-        dim_special = 0.2
+        dim_special = 0.0
     },
     animations = {
         enabled = true

@@ -5,6 +5,7 @@ import qs.modules.common.widgets
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
+import Qt5Compat.GraphicalEffects
 import Quickshell
 import Quickshell.Bluetooth
 import Quickshell.Hyprland
@@ -16,6 +17,7 @@ import qs.modules.ii.sidebarRight.bluetoothDevices
 import qs.modules.ii.sidebarRight.nightLight
 import qs.modules.ii.sidebarRight.volumeMixer
 import qs.modules.ii.sidebarRight.wifiNetworks
+import qs.modules.ii.bar
 
 Item {
     id: root
@@ -44,8 +46,15 @@ Item {
     implicitHeight: sidebarRightBackground.implicitHeight
     implicitWidth: sidebarRightBackground.implicitWidth
 
-    StyledRectangularShadow {
-        target: sidebarRightBackground
+    DropShadow {
+        anchors.fill: sidebarRightBackground
+        source: sidebarRightBackground
+        horizontalOffset: 0
+        verticalOffset: 8
+        radius: 20
+        samples: 41
+        color: Appearance.colors.colBarShadow
+        cached: true
     }
     Rectangle {
         id: sidebarRightBackground
@@ -53,10 +62,10 @@ Item {
         anchors.fill: parent
         implicitHeight: parent.height - Appearance.sizes.hyprlandGapsOut * 2
         implicitWidth: sidebarWidth - Appearance.sizes.hyprlandGapsOut * 2
-        color: Appearance.colors.colLayer0
-        border.width: 1
-        border.color: Appearance.colors.colLayer0Border
-        radius: Appearance.rounding.screenRounding - Appearance.sizes.hyprlandGapsOut + 1
+        color: Appearance.colors.colBarSurface
+        border.width: 2
+        border.color: Appearance.colors.colBarBorder
+        radius: 20
 
         ColumnLayout {
             anchors.fill: parent
@@ -96,10 +105,22 @@ Item {
                 }
             }
 
+            FadingSeparator {
+                Layout.fillWidth: true
+                Layout.leftMargin: 6
+                Layout.rightMargin: 6
+            }
+
             CenterWidgetGroup {
                 Layout.alignment: Qt.AlignHCenter
                 Layout.fillHeight: true
                 Layout.fillWidth: true
+            }
+
+            FadingSeparator {
+                Layout.fillWidth: true
+                Layout.leftMargin: 6
+                Layout.rightMargin: 6
             }
 
             BottomWidgetGroup {
@@ -217,7 +238,8 @@ Item {
                 bottom: parent.bottom
                 left: parent.left
             }
-            color: Appearance.colors.colLayer1
+            color: "transparent"
+            border.width: 0
             radius: height / 2
             implicitWidth: uptimeRow.implicitWidth + 24
             implicitHeight: uptimeRow.implicitHeight + 8
@@ -233,12 +255,12 @@ Item {
                     height: 25
                     source: SystemInfo.distroIcon
                     colorize: true
-                    color: Appearance.colors.colOnLayer0
+                    color: Appearance.colors.colBarInk
                 }
                 StyledText {
                     anchors.verticalCenter: parent.verticalCenter
                     font.pixelSize: Appearance.font.pixelSize.normal
-                    color: Appearance.colors.colOnLayer0
+                    color: Appearance.colors.colBarInk
                     text: Translation.tr("Up %1").arg(DateTime.uptime)
                     textFormat: Text.MarkdownText
                 }
@@ -252,7 +274,8 @@ Item {
                 bottom: parent.bottom
                 right: parent.right
             }
-            color: Appearance.colors.colLayer1
+            color: "transparent"
+            border.width: 0
             padding: 4
 
             QuickToggleButton {

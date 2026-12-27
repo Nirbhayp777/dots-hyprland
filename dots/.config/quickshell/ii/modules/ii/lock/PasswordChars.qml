@@ -114,8 +114,8 @@ StyledFlickable {
                         ColorAnimation {
                             target: materialShape
                             properties: "color"
-                            from: Appearance.colors.colPrimary
-                            to: Appearance.colors.colOnLayer1
+                            from: root.color
+                            to: root.color
                             duration: 1000
                             easing.type: Appearance.animation.elementMoveFast.type
                             easing.bezierCurve: Appearance.animation.elementMoveFast.bezierCurve

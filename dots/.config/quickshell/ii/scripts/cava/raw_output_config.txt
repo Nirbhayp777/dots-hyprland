@@ -1,8 +1,8 @@
 [general]
 mode = waves
-framerate = 60
+framerate = 144
 autosens = 1
-bars = 50
+bars = 108
 
 [output]
 method = raw

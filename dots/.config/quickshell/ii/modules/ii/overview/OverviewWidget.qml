@@ -18,15 +18,29 @@ Item {
     readonly property var toplevels: ToplevelManager.toplevels
     // Clamp to avoid lock-screen temp workspace (2147483647 - N) leaking into UI
     readonly property int effectiveActiveWorkspaceId: Math.max(1, Math.min(100, monitor?.activeWorkspace?.id ?? 1))
-    readonly property int workspacesShown: Config.options.overview.rows * Config.options.overview.columns
-    readonly property int workspaceGroup: Math.floor((effectiveActiveWorkspaceId - 1) / workspacesShown)
+    readonly property int maxOccupiedWorkspaceId: {
+        let maxId = 0;
+        const list = root.windows ?? [];
+        for (let i = 0; i < list.length; i++) {
+            const wsId = list[i]?.workspace?.id ?? 0;
+            if (wsId > maxId && wsId <= 100) maxId = wsId;
+        }
+        return maxId;
+    }
+    readonly property int maxVisibleColumns: 6
+    readonly property int dynamicColumns: Math.max(1, Math.max(root.maxOccupiedWorkspaceId, root.effectiveActiveWorkspaceId))
+    readonly property real maxContentWidth: root.maxVisibleColumns * root.workspaceImplicitWidth + Math.max(0, root.maxVisibleColumns - 1) * root.workspaceSpacing
+    readonly property real totalContentWidth: root.dynamicColumns * root.workspaceImplicitWidth + Math.max(0, root.dynamicColumns - 1) * root.workspaceSpacing
+    readonly property int workspacesShown: Config.options.overview.rows * root.dynamicColumns
+    readonly property int workspaceGroup: 0
     property bool monitorIsFocused: (Hyprland.focusedMonitor?.name == monitor.name)
     property var windows: HyprlandData.windowList
     property var windowByAddress: HyprlandData.windowByAddress
     property var windowAddresses: HyprlandData.addresses
     property var monitorData: HyprlandData.monitors.find(m => m.id === root.monitor?.id)
     property real scale: Config.options.overview.scale
-    property color activeBorderColor: Appearance.colors.colSecondary
+    property color activeBorderColor: Appearance.colors.colBarBorder
+    readonly property real shadowMargin: Math.max(Appearance.sizes.elevationMargin, 28)
 
     property real workspaceImplicitWidth: (monitorData?.transform % 2 === 1) ? 
         ((monitor.height - monitorData?.reserved[0] - monitorData?.reserved[2]) * root.scale / monitor.scale) :
@@ -34,7 +48,7 @@ Item {
     property real workspaceImplicitHeight: (monitorData?.transform % 2 === 1) ? 
         ((monitor.width - monitorData?.reserved[1] - monitorData?.reserved[3]) * root.scale / monitor.scale) :
         ((monitor.height - monitorData?.reserved[1] - monitorData?.reserved[3]) * root.scale / monitor.scale)
-    property real largeWorkspaceRadius: Appearance.rounding.large
+    property real largeWorkspaceRadius: Math.max(overviewBackground.radius - overviewBackground.padding, 0)
     property real smallWorkspaceRadius: Appearance.rounding.verysmall
 
     property real workspaceNumberMargin: 80
@@ -47,46 +61,115 @@ Item {
     property int draggingFromWorkspace: -1
     property int draggingTargetWorkspace: -1
 
-    implicitWidth: overviewBackground.implicitWidth + Appearance.sizes.elevationMargin * 2
-    implicitHeight: overviewBackground.implicitHeight + Appearance.sizes.elevationMargin * 2
+    implicitWidth: overviewBackground.implicitWidth + root.shadowMargin * 2
+    implicitHeight: overviewBackground.implicitHeight + root.shadowMargin * 2
 
     property Component windowComponent: OverviewWindow {}
     property list<OverviewWindow> windowWidgets: []
     
     function getWsRow(ws) {
         // 1-indexed workspace, 0-indexed row
-        var normalRow = Math.floor((ws - 1) / Config.options.overview.columns) % Config.options.overview.rows;
+        var normalRow = Math.floor((ws - 1) / root.dynamicColumns) % Config.options.overview.rows;
         return (Config.options.overview.orderBottomUp ? Config.options.overview.rows - normalRow - 1 : normalRow);
     }
     function getWsColumn(ws) {
         // 1-indexed workspace, 0-indexed column
-        var normalCol = (ws - 1) % Config.options.overview.columns;
-        return (Config.options.overview.orderRightLeft ? Config.options.overview.columns - normalCol - 1 : normalCol);
+        var normalCol = (ws - 1) % root.dynamicColumns;
+        return (Config.options.overview.orderRightLeft ? root.dynamicColumns - normalCol - 1 : normalCol);
     }
     function getWsInCell(ri, ci) {
         // 1-indexed workspace, 0-indexed row and column index
-        return (Config.options.overview.orderBottomUp ? Config.options.overview.rows - ri - 1 : ri) * Config.options.overview.columns + (Config.options.overview.orderRightLeft ? Config.options.overview.columns - ci - 1 : ci) + 1
+        return (Config.options.overview.orderBottomUp ? Config.options.overview.rows - ri - 1 : ri) * root.dynamicColumns + (Config.options.overview.orderRightLeft ? root.dynamicColumns - ci - 1 : ci) + 1
     }
 
-    StyledRectangularShadow {
-        target: overviewBackground
+    property real targetContentX: 0
+
+    function ensureActiveWorkspaceVisible() {
+        const viewportWidth = Math.min(root.totalContentWidth, root.maxContentWidth);
+        const maxScroll = Math.max(0, root.totalContentWidth - viewportWidth);
+        if (maxScroll <= 0) {
+            root.targetContentX = 0;
+            overviewFlickable.contentX = 0;
+            return;
+        }
+        const col = getWsColumn(root.effectiveActiveWorkspaceId);
+        const itemLeft = (root.workspaceImplicitWidth + root.workspaceSpacing) * col;
+        const itemRight = itemLeft + root.workspaceImplicitWidth;
+        let nextX = Math.max(0, Math.min(maxScroll, root.targetContentX));
+        if (itemLeft < nextX) {
+            nextX = Math.max(0, itemLeft);
+        } else if (itemRight > nextX + viewportWidth) {
+            nextX = Math.min(maxScroll, itemRight - viewportWidth);
+        }
+        root.targetContentX = nextX;
+        overviewFlickable.cancelFlick();
+        overviewFlickable.contentX = nextX;
+    }
+
+    onEffectiveActiveWorkspaceIdChanged: ensureActiveWorkspaceVisible()
+    onDynamicColumnsChanged: ensureActiveWorkspaceVisible()
+
+    DropShadow {
+        anchors.fill: overviewBackground
+        source: overviewBackground
+        horizontalOffset: 0
+        verticalOffset: 8
+        radius: 20
+        samples: 41
+        color: Appearance.colors.colBarShadow
+        cached: true
     }
     Rectangle { // Background
         id: overviewBackground
         property real padding: 10
         anchors.fill: parent
-        anchors.margins: Appearance.sizes.elevationMargin
+        anchors.margins: root.shadowMargin
 
-        implicitWidth: workspaceColumnLayout.implicitWidth + padding * 2
+        implicitWidth: Math.min(root.totalContentWidth, root.maxContentWidth) + padding * 2
         implicitHeight: workspaceColumnLayout.implicitHeight + padding * 2
-        radius: root.largeWorkspaceRadius + padding
-        color: Appearance.colors.colBackgroundSurfaceContainer
+        radius: 20
+        color: Appearance.colors.colBarSurface
+        border.width: 2
+        border.color: Appearance.colors.colBarBorder
+
+        Flickable {
+            id: overviewFlickable
+            anchors.centerIn: parent
+            width: Math.min(root.totalContentWidth, root.maxContentWidth)
+            height: workspaceColumnLayout.implicitHeight
+            contentWidth: root.totalContentWidth
+            contentHeight: workspaceColumnLayout.implicitHeight
+            clip: true
+            flickableDirection: Flickable.HorizontalFlick
+            boundsBehavior: Flickable.StopAtBounds
+            interactive: contentWidth > width
+            onContentXChanged: {
+                if (moving || dragging) root.targetContentX = contentX
+            }
+
+            WheelHandler {
+                enabled: overviewFlickable.contentWidth > overviewFlickable.width
+                onWheel: (event) => {
+                    const delta = Math.abs(event.angleDelta.x) > Math.abs(event.angleDelta.y)
+                        ? event.angleDelta.x
+                        : event.angleDelta.y
+                    overviewFlickable.contentX = Math.max(
+                        0,
+                        Math.min(
+                            overviewFlickable.contentWidth - overviewFlickable.width,
+                            overviewFlickable.contentX - delta
+                        )
+                    )
+                    event.accepted = true
+                }
+            }
 
         Column { // Workspaces
             id: workspaceColumnLayout
 
             z: root.workspaceZ
-            anchors.centerIn: parent
+            x: 0
+            y: 0
             spacing: workspaceSpacing
             
             Repeater {
@@ -97,30 +180,30 @@ Item {
                     spacing: workspaceSpacing
 
                     Repeater { // Workspace repeater
-                        model: Config.options.overview.columns
+                        model: root.dynamicColumns
                         Rectangle { // Workspace
                             id: workspace
                             required property int index
                             property int colIndex: index
                             property int workspaceValue: root.workspaceGroup * root.workspacesShown + getWsInCell(row.index, colIndex)
-                            property color defaultWorkspaceColor: Appearance.colors.colSurfaceContainerLow
-                            property color hoveredWorkspaceColor: ColorUtils.mix(defaultWorkspaceColor, Appearance.colors.colLayer1Hover, 0.1)
-                            property color hoveredBorderColor: Appearance.colors.colLayer2Hover
+                            property color defaultWorkspaceColor: "transparent"
+                            property color hoveredWorkspaceColor: Appearance.colors.colBarHover
+                            property color hoveredBorderColor: Appearance.colors.colBarBorder
                             property bool hoveredWhileDragging: false
 
                             implicitWidth: root.workspaceImplicitWidth
                             implicitHeight: root.workspaceImplicitHeight
                             color: hoveredWhileDragging ? hoveredWorkspaceColor : defaultWorkspaceColor
                             property bool workspaceAtLeft: colIndex === 0
-                            property bool workspaceAtRight: colIndex === Config.options.overview.columns - 1
+                            property bool workspaceAtRight: colIndex === root.dynamicColumns - 1
                             property bool workspaceAtTop: row.index === 0
                             property bool workspaceAtBottom: row.index === Config.options.overview.rows - 1
                             topLeftRadius: (workspaceAtLeft && workspaceAtTop) ? root.largeWorkspaceRadius : root.smallWorkspaceRadius
                             topRightRadius: (workspaceAtRight && workspaceAtTop) ? root.largeWorkspaceRadius : root.smallWorkspaceRadius
                             bottomLeftRadius: (workspaceAtLeft && workspaceAtBottom) ? root.largeWorkspaceRadius : root.smallWorkspaceRadius
                             bottomRightRadius: (workspaceAtRight && workspaceAtBottom) ? root.largeWorkspaceRadius : root.smallWorkspaceRadius
-                            border.width: 2
-                            border.color: hoveredWhileDragging ? hoveredBorderColor : "transparent"
+                            border.width: hoveredWhileDragging ? 2 : 0
+                            border.color: hoveredBorderColor
 
                             StyledText {
                                 anchors.centerIn: parent
@@ -130,7 +213,7 @@ Item {
                                     weight: Font.DemiBold
                                     family: Appearance.font.family.expressive
                                 }
-                                color: ColorUtils.transparentize(Appearance.colors.colOnLayer1, 0.8)
+                                color: ColorUtils.transparentize(Appearance.colors.colBarInk, 0.78)
                                 horizontalAlignment: Text.AlignHCenter
                                 verticalAlignment: Text.AlignVCenter
                             }
@@ -160,6 +243,34 @@ Item {
                                 }
                             }
 
+                            Rectangle { // Vertical separator between columns
+                                visible: !workspace.workspaceAtRight
+                                width: 1
+                                color: Appearance.colors.colBarSeparator
+                                anchors {
+                                    left: parent.right
+                                    leftMargin: Math.floor(root.workspaceSpacing / 2)
+                                    top: parent.top
+                                    bottom: parent.bottom
+                                    topMargin: 8
+                                    bottomMargin: 8
+                                }
+                            }
+
+                            Rectangle { // Horizontal separator between rows
+                                visible: !workspace.workspaceAtBottom
+                                height: 1
+                                color: Appearance.colors.colBarSeparator
+                                anchors {
+                                    top: parent.bottom
+                                    topMargin: Math.floor(root.workspaceSpacing / 2)
+                                    left: parent.left
+                                    right: parent.right
+                                    leftMargin: 8
+                                    rightMargin: 8
+                                }
+                            }
+
                         }
                     }
                 }
@@ -168,7 +279,8 @@ Item {
 
         Item { // Windows & focused workspace indicator
             id: windowSpace
-            anchors.centerIn: parent
+            x: 0
+            y: 0
             implicitWidth: workspaceColumnLayout.implicitWidth
             implicitHeight: workspaceColumnLayout.implicitHeight
 
@@ -209,7 +321,7 @@ Item {
                     // Radius
                     property real minRadius: Appearance.rounding.small
                     property bool workspaceAtLeft: workspaceColIndex === 0
-                    property bool workspaceAtRight: workspaceColIndex === Config.options.overview.columns - 1
+                    property bool workspaceAtRight: workspaceColIndex === root.dynamicColumns - 1
                     property bool workspaceAtTop: workspaceRowIndex === 0
                     property bool workspaceAtBottom: workspaceRowIndex === Config.options.overview.rows - 1
                     property bool workspaceAtTopLeft: (workspaceAtLeft && workspaceAtTop) 
@@ -310,17 +422,16 @@ Item {
                 z: root.windowZ
                 width: root.workspaceImplicitWidth
                 height: root.workspaceImplicitHeight
-                color: "transparent"
+                color: Appearance.colors.colBarSubtleFill
                 property bool workspaceAtLeft: colIndex === 0
-                property bool workspaceAtRight: colIndex === Config.options.overview.columns - 1
+                property bool workspaceAtRight: colIndex === root.dynamicColumns - 1
                 property bool workspaceAtTop: rowIndex === 0
                 property bool workspaceAtBottom: rowIndex === Config.options.overview.rows - 1
                 topLeftRadius: (workspaceAtLeft && workspaceAtTop) ? root.largeWorkspaceRadius : root.smallWorkspaceRadius
                 topRightRadius: (workspaceAtRight && workspaceAtTop) ? root.largeWorkspaceRadius : root.smallWorkspaceRadius
                 bottomLeftRadius: (workspaceAtLeft && workspaceAtBottom) ? root.largeWorkspaceRadius : root.smallWorkspaceRadius
                 bottomRightRadius: (workspaceAtRight && workspaceAtBottom) ? root.largeWorkspaceRadius : root.smallWorkspaceRadius
-                border.width: 2
-                border.color: root.activeBorderColor
+                border.width: 0
                 Behavior on x {
                     animation: Appearance.animation.elementMoveFast.numberAnimation.createObject(this)
                 }
@@ -340,6 +451,7 @@ Item {
                     animation: Appearance.animation.elementMoveEnter.numberAnimation.createObject(this)
                 }
             }
+        }
         }
     }
 }

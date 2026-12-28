@@ -304,6 +304,24 @@ switch() {
     fi
 
     matugen "${matugen_args[@]}"
+    # Reuse matugen's generated primary color so the terminal palette matches the active shell
+    matugen_color=$(jq -r '.primary // empty' "$STATE_DIR/user/generated/colors.json" 2>/dev/null)
+    if [[ "$matugen_color" =~ ^#[0-9a-fA-F]{6}$ ]]; then
+        filtered_args=()
+        skip_next=0
+        for arg in "${generate_colors_material_args[@]}"; do
+            if [[ $skip_next -eq 1 ]]; then
+                skip_next=0
+                continue
+            fi
+            if [[ "$arg" == "--path" ]]; then
+                skip_next=1
+                continue
+            fi
+            filtered_args+=("$arg")
+        done
+        generate_colors_material_args=("--color" "$matugen_color" "${filtered_args[@]}")
+    fi
     source "$(eval echo $ILLOGICAL_IMPULSE_VIRTUAL_ENV)/bin/activate"
     python3 "$SCRIPT_DIR/generate_colors_material.py" "${generate_colors_material_args[@]}" \
         > "$STATE_DIR"/user/generated/material_colors.scss

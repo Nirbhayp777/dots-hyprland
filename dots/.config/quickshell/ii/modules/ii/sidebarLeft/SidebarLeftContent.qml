@@ -1,3 +1,4 @@
+import qs
 import qs.services
 import qs.modules.common
 import qs.modules.common.widgets
@@ -23,7 +24,8 @@ Item {
     property int tabCount: swipeView.count
 
     function focusActiveItem() {
-        swipeView.currentItem.forceActiveFocus()
+        if (swipeView.currentItem)
+            swipeView.currentItem.forceActiveFocus()
     }
 
     Keys.onPressed: (event) => {
@@ -98,6 +100,10 @@ Item {
                 anchors.fill: parent
                 spacing: 10
                 currentIndex: tabBar.currentIndex
+                onCurrentIndexChanged: {
+                    if (GlobalStates.sidebarLeftOpen)
+                        Qt.callLater(root.focusActiveItem);
+                }
 
                 clip: true
                 layer.enabled: true

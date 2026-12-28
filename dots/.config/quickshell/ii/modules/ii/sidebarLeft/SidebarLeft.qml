@@ -60,11 +60,23 @@ Scope { // Scope
         else root.pin = !root.pin;
     }
 
+    function focusContent() {
+        if (!root.sidebarContent) return;
+        Qt.callLater(() => {
+            if (GlobalStates.sidebarLeftOpen && root.sidebarContent) {
+                root.sidebarContent.focusActiveItem();
+            }
+        });
+    }
+
     Component.onCompleted: {
         root.sidebarContent = contentComponent.createObject(null, {
             "scopeRoot": root,
         });
         sidebarLoader.item.contentParent.children = [root.sidebarContent];
+        if (GlobalStates.sidebarLeftOpen) {
+            root.focusContent();
+        }
     }
 
     onDetachChanged: {
@@ -80,6 +92,7 @@ Scope { // Scope
             sidebarLoader.active = true; // Load sidebar
             sidebarLoader.item.contentParent.children = [sidebarContent];
         }
+        root.focusContent();
     }
 
     Loader {
@@ -103,7 +116,7 @@ Scope { // Scope
             implicitWidth: Appearance.sizes.sidebarWidthExtended + root.shadowMargin
             WlrLayershell.namespace: "quickshell:sidebarLeft"
             // Hyprland 0.49: OnDemand is Exclusive, Exclusive just breaks click-outside-to-close
-            WlrLayershell.keyboardFocus: WlrKeyboardFocus.OnDemand
+            WlrLayershell.keyboardFocus: GlobalStates.sidebarLeftOpen ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
             color: "transparent"
 
             anchors {
@@ -119,6 +132,7 @@ Scope { // Scope
             onVisibleChanged: {
                 if (visible) {
                     GlobalFocusGrab.addDismissable(panelWindow);
+                    root.focusContent();
                 } else {
                     GlobalFocusGrab.removeDismissable(panelWindow);
                 }

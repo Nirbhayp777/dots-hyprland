@@ -8,17 +8,27 @@ fi
 
 # Variables
 SOURCE_IMG_PATH="$1"
+case "${SOURCE_IMG_PATH,,}" in
+    *.mp4|*.webm|*.mkv|*.avi|*.mov)
+        echo "Skipping video wallpaper categorization: $SOURCE_IMG_PATH" >&2
+        exit 0
+        ;;
+esac
 MODEL="${2:-${GEMINI_WALLPAPER_MODEL:-gemini-2.5-flash}}" # We use the flash variant so it's fast
 WALLPAPER_NAME="$(basename "$SOURCE_IMG_PATH")"
 PROMPT="${3:-${GEMINI_WALLPAPER_PROMPT:-Categorize the wallpaper. Its file name is $WALLPAPER_NAME}}"
 RESIZED_IMG_PATH="/tmp/quickshell/ai/wallpaper.jpg"
 
-# Resize image for speed
-mkdir -p "$(dirname "$RESIZED_IMG_PATH")"
-magick "$SOURCE_IMG_PATH" -resize 200x -quality 50 "$RESIZED_IMG_PATH"
+# Get API key before doing any image work
+API_KEY=$(secret-tool lookup 'application' 'illogical-impulse' 2>/dev/null | jq -r '.apiKeys.gemini // empty' 2>/dev/null || true)
+if [[ -z "$API_KEY" ]]; then
+    exit 0
+fi
 
-# Get API key
-API_KEY=$(secret-tool lookup 'application' 'illogical-impulse' | jq -r '.apiKeys.gemini')
+# Resize image for speed (frame 0 only with hard resource limits)
+mkdir -p "$(dirname "$RESIZED_IMG_PATH")"
+timeout 10 magick -limit memory 128MiB -limit map 256MiB -limit disk 256MiB -limit thread 1 -limit time 10 \
+    "${SOURCE_IMG_PATH}[0]" -resize 200x -quality 50 "$RESIZED_IMG_PATH" || exit 1
 
 # Encode image to base64
 if [[ "$(base64 --version 2>&1)" = *"FreeBSD"* ]]; then

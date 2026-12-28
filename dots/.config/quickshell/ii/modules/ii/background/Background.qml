@@ -42,8 +42,11 @@ Variants {
         property int workspaceChunkSize: Config?.options.bar.workspaces.shown ?? 10
         property int totalWorkspaces: Math.ceil(lastWorkspaceId / workspaceChunkSize) * workspaceChunkSize
         // Wallpaper
-        property bool wallpaperIsVideo: Config.options.background.wallpaperPath.endsWith(".mp4") || Config.options.background.wallpaperPath.endsWith(".webm") || Config.options.background.wallpaperPath.endsWith(".mkv") || Config.options.background.wallpaperPath.endsWith(".avi") || Config.options.background.wallpaperPath.endsWith(".mov")
-        property string wallpaperPath: wallpaperIsVideo ? Config.options.background.thumbnailPath : Config.options.background.wallpaperPath
+        readonly property bool wallpaperIsVideo: Images.isValidVideoByName(Config.options.background.wallpaperPath)
+        readonly property string wallpaperPath: {
+            const raw = Config.options.background.wallpaperPath;
+            return Images.isValidVideoByName(raw) ? Config.options.background.thumbnailPath : raw;
+        }
         property bool wallpaperSafetyTriggered: {
             const enabled = Config.options.workSafety.enable.wallpaper;
             const sensitiveWallpaper = (CF.StringUtils.stringListContainsSubstring(wallpaperPath.toLowerCase(), Config.options.workSafety.triggerCondition.fileKeywords));
@@ -101,18 +104,22 @@ Variants {
 
         // Wallpaper zoom scale
         function updateZoomScale() {
-            getWallpaperSizeProc.path = bgRoot.wallpaperPath;
+            const targetPath = bgRoot.wallpaperPath;
+            getWallpaperSizeProc.running = false;
+            if (!targetPath || targetPath.length === 0 || Images.isValidVideoByName(targetPath)) return;
+            getWallpaperSizeProc.path = targetPath;
             getWallpaperSizeProc.running = true;
         }
         Process {
             id: getWallpaperSizeProc
-            property string path: bgRoot.wallpaperPath
-            command: ["magick", "identify", "-format", "%w %h", path]
+            property string path: ""
+            command: ["magick", "identify", "-limit", "memory", "128MiB", "-limit", "map", "256MiB", "-limit", "disk", "256MiB", "-limit", "thread", "1", "-limit", "time", "5", "-ping", "-format", "%w %h", `${path}[0]`]
             stdout: StdioCollector {
                 id: wallpaperSizeOutputCollector
                 onStreamFinished: {
-                    const output = wallpaperSizeOutputCollector.text;
-                    const [width, height] = output.split(" ").map(Number);
+                    const output = wallpaperSizeOutputCollector.text.trim();
+                    const [width, height] = output.split(/\s+/).map(Number);
+                    if (!width || !height || width <= 0 || height <= 0) return;
                     const [screenWidth, screenHeight] = [bgRoot.screen.width, bgRoot.screen.height];
                     bgRoot.wallpaperWidth = width;
                     bgRoot.wallpaperHeight = height;

@@ -18,7 +18,8 @@ Rectangle {
     property real padding: 6
     implicitWidth: mainLayout.implicitWidth + padding * 2
     implicitHeight: mainLayout.implicitHeight + padding * 2
-    color: Appearance.colors.colLayer2
+    color: "transparent"
+    border.width: 0
 
     function focusBreadcrumb() {
         root.showBreadcrumb = false;
@@ -35,10 +36,14 @@ Rectangle {
 
         RippleButton {
             id: parentDirButton
+            colBackground: "transparent"
+            colBackgroundHover: Appearance.colors.colBarHover
+            colRipple: Appearance.colors.colBarPress
             downAction: () => root.navigateToDirectory(FileUtils.parentDirectory(root.directory))
             contentItem: MaterialSymbol {
                 text: "drive_folder_upload"
                 iconSize: Appearance.font.pixelSize.larger
+                color: Appearance.colors.colBarInk
             }
         }
 
@@ -50,7 +55,8 @@ Rectangle {
                 id: directoryEntry
                 visible: !root.showBreadcrumb
                 anchors.fill: parent
-                color: Appearance.colors.colLayer1
+                color: Appearance.colors.colBarSurface
+                border.width: 0
                 radius: Appearance.rounding.full
                 implicitWidth: addressInput.implicitWidth
                 implicitHeight: addressInput.implicitHeight
@@ -69,6 +75,9 @@ Rectangle {
                     anchors.fill: parent
                     padding: 10
                     text: root.directory
+                    color: Appearance.colors.colBarInk
+                    selectionColor: Appearance.colors.colBarInk
+                    selectedTextColor: Appearance.colors.colBarSurface
 
                     Keys.onPressed: event => {
                         if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter) {
@@ -105,11 +114,17 @@ Rectangle {
         RippleButton {
             id: dirEditButton
             toggled: !root.showBreadcrumb
+            colBackground: "transparent"
+            colBackgroundHover: Appearance.colors.colBarHover
+            colRipple: Appearance.colors.colBarPress
+            colBackgroundToggled: Appearance.colors.colBarInk
+            colBackgroundToggledHover: Appearance.colors.colBarInk
+            colRippleToggled: Appearance.colors.colBarPress
             downAction: () => root.showBreadcrumb = !root.showBreadcrumb
             contentItem: MaterialSymbol {
                 text: "edit"
                 iconSize: Appearance.font.pixelSize.larger
-                color: dirEditButton.toggled ? Appearance.colors.colOnPrimary : Appearance.colors.colOnLayer2
+                color: dirEditButton.toggled ? Appearance.colors.colBarSurface : Appearance.colors.colBarInk
             }
 
             StyledToolTip {

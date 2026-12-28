@@ -70,8 +70,8 @@ check_and_prompt_upscale() {
             img_width=$min_width_desired
             img_height=$min_height_desired
         else
-            img_width=$(identify -format "%w" "$img" 2>/dev/null)
-            img_height=$(identify -format "%h" "$img" 2>/dev/null)
+            img_width=$(timeout 5 identify -limit memory 128MiB -limit map 256MiB -limit disk 256MiB -limit thread 1 -limit time 5 -ping -format "%w" "${img}[0]" 2>/dev/null)
+            img_height=$(timeout 5 identify -limit memory 128MiB -limit map 256MiB -limit disk 256MiB -limit thread 1 -limit time 5 -ping -format "%h" "${img}[0]" 2>/dev/null)
         fi
         if [[ "$img_width" -lt "$min_width_desired" || "$img_height" -lt "$min_height_desired" ]]; then
             action=$(notify-send "Upscale?" \
@@ -108,6 +108,7 @@ VIDEO_OPTS="no-audio loop hwdec=auto scale=bilinear interpolation=no video-sync=
 
 is_video() {
     local extension="${1##*.}"
+    extension="${extension,,}"
     [[ "$extension" == "mp4" || "$extension" == "webm" || "$extension" == "mkv" || "$extension" == "avi" || "$extension" == "mov" ]] && return 0 || return 1
 }
 
@@ -143,8 +144,40 @@ EOF
 
 set_wallpaper_path() {
     local path="$1"
+    local thumb="${2:-}"
     if [ -f "$SHELL_CONFIG_FILE" ]; then
-        jq --arg path "$path" '.background.wallpaperPath = $path' "$SHELL_CONFIG_FILE" > "$SHELL_CONFIG_FILE.tmp" && mv "$SHELL_CONFIG_FILE.tmp" "$SHELL_CONFIG_FILE"
+        local mode_is_video="false"
+        if is_video "$path"; then
+            mode_is_video="true"
+        fi
+        local prev_path prev_static prev_dynamic prev_thumb
+        prev_path=$(jq -r '.background.wallpaperPath // ""' "$SHELL_CONFIG_FILE")
+        prev_static=$(jq -r '.background.staticWallpaperPath // ""' "$SHELL_CONFIG_FILE")
+        prev_dynamic=$(jq -r '.background.dynamicWallpaperPath // ""' "$SHELL_CONFIG_FILE")
+        prev_thumb=$(jq -r '.background.thumbnailPath // ""' "$SHELL_CONFIG_FILE")
+
+        if [ -n "$prev_path" ]; then
+            if is_video "$prev_path"; then
+                [ -z "$prev_dynamic" ] && prev_dynamic="$prev_path"
+            else
+                [ -z "$prev_static" ] && prev_static="$prev_path"
+            fi
+        fi
+
+        if [ "$mode_is_video" == "true" ]; then
+            prev_dynamic="$path"
+            [ -n "$thumb" ] && prev_thumb="$thumb"
+        else
+            prev_static="$path"
+        fi
+
+        jq --arg path "$path" \
+            --arg thumb "$prev_thumb" \
+            --arg staticPath "$prev_static" \
+            --arg dynamicPath "$prev_dynamic" \
+            --argjson dynamicMode "$mode_is_video" \
+            '.background.wallpaperPath = $path | .background.thumbnailPath = $thumb | .background.staticWallpaperPath = $staticPath | .background.dynamicWallpaperPath = $dynamicPath | .background.dynamicMode = $dynamicMode' \
+            "$SHELL_CONFIG_FILE" > "$SHELL_CONFIG_FILE.tmp" && mv "$SHELL_CONFIG_FILE.tmp" "$SHELL_CONFIG_FILE"
     fi
 }
 
@@ -168,11 +201,8 @@ switch() {
     color_flag="$4"
     color="$5"
 
-    # Start Gemini auto-categorization if enabled
-    aiStylingEnabled=$(jq -r '.background.widgets.clock.cookie.aiStyling' "$SHELL_CONFIG_FILE")
-    if [[ "$aiStylingEnabled" == "true" ]]; then
-        categorize_wallpaper "$imgpath" &
-    fi
+    # Target path used for image-only helpers (extracted frame for videos)
+    local categorize_imgpath=""
 
     read scale screenx screeny screensizey < <(hyprctl monitors -j | jq '.[] | select(.focused) | .scale, .x, .y, .height' | xargs)
     cursorposx=$(hyprctl cursorpos -j | jq '.x' 2>/dev/null) || cursorposx=960
@@ -223,27 +253,25 @@ switch() {
                 exit 0
             fi
 
-            # Set wallpaper path
-            set_wallpaper_path "$imgpath"
-
-            # Set video wallpaper
-            local video_path="$imgpath"
-            monitors=$(hyprctl monitors -j | jq -r '.[] | .name')
-            for monitor in $monitors; do
-                mpvpaper -o "$VIDEO_OPTS" "$monitor" "$video_path" &
-                sleep 0.1
-            done
-
-            # Extract first frame for color generation
+            # Extract first frame FIRST so Background.qml never sees a new video with a stale/missing thumbnail
             thumbnail="$THUMBNAIL_DIR/$(basename "$imgpath").jpg"
-            ffmpeg -y -i "$imgpath" -vframes 1 "$thumbnail" 2>/dev/null
-
-            # Set thumbnail path
-            set_thumbnail_path "$thumbnail"
+            ffmpeg -nostdin -loglevel error -threads 1 -y -i "$imgpath" -vframes 1 "$thumbnail" 2>/dev/null
 
             if [ -f "$thumbnail" ]; then
+                # Atomically persist wallpaperPath + thumbnailPath + mode together
+                set_wallpaper_path "$imgpath" "$thumbnail"
+
+                # Set video wallpaper
+                local video_path="$imgpath"
+                monitors=$(hyprctl monitors -j | jq -r '.[] | .name')
+                for monitor in $monitors; do
+                    mpvpaper -o "$VIDEO_OPTS" "$monitor" "$video_path" &
+                    sleep 0.1
+                done
+
                 matugen_args+=(image "$thumbnail")
                 generate_colors_material_args=(--path "$thumbnail")
+                categorize_imgpath="$thumbnail"
                 create_restore_script "$video_path"
             else
                 echo "Cannot create image to colorgen"
@@ -253,9 +281,18 @@ switch() {
         else
             matugen_args+=(image "$imgpath")
             generate_colors_material_args=(--path "$imgpath")
+            categorize_imgpath="$imgpath"
             # Update wallpaper path in config
             set_wallpaper_path "$imgpath"
             remove_restore
+        fi
+    fi
+
+    # Start Gemini auto-categorization with a static image (never a raw video)
+    if [[ -n "$categorize_imgpath" && -f "$categorize_imgpath" ]]; then
+        aiStylingEnabled=$(jq -r '.background.widgets.clock.cookie.aiStyling' "$SHELL_CONFIG_FILE")
+        if [[ "$aiStylingEnabled" == "true" ]]; then
+            categorize_wallpaper "$categorize_imgpath" &
         fi
     fi
 
@@ -438,9 +475,9 @@ main() {
         color=""
     fi
 
-    # If type_flag is 'auto', detect scheme type from image (after imgpath is set)
+    # If type_flag is 'auto', detect scheme type from image (skip raw videos)
     if [[ "$type_flag" == "auto" ]]; then
-        if [[ -n "$imgpath" && -f "$imgpath" ]]; then
+        if [[ -n "$imgpath" && -f "$imgpath" ]] && ! is_video "$imgpath"; then
             detected_type="$(detect_scheme_type_from_image "$imgpath")"
             # Only use detected_type if it's valid
             valid_detected=0

@@ -42,8 +42,13 @@ StyledImage {
         id: thumbnailGeneration
         command: {
             const maxSize = Images.thumbnailSizes[root.thumbnailSizeName];
-            return ["bash", "-c", 
-                `[ -f '${FileUtils.trimFileProtocol(root.thumbnailPath)}' ] && exit 0 || { magick '${root.sourcePath}' -resize ${maxSize}x${maxSize} '${FileUtils.trimFileProtocol(root.thumbnailPath)}' && exit 1; }`
+            const src = FileUtils.trimFileProtocol(root.sourcePath);
+            const dst = FileUtils.trimFileProtocol(root.thumbnailPath);
+            if (!src || !dst || Images.isValidVideoByName(src)) return ["true"];
+            const escSrc = src.replace(/'/g, "'\\''");
+            const escDst = dst.replace(/'/g, "'\\''");
+            return ["bash", "-c",
+                `[ -f '${escDst}' ] && exit 0 || { timeout 15 magick -limit memory 128MiB -limit map 256MiB -limit disk 512MiB -limit thread 1 -limit time 10 '${escSrc}[0]' -auto-orient -thumbnail ${maxSize}x${maxSize} '${escDst}.tmp.png' && mv -f '${escDst}.tmp.png' '${escDst}' && exit 1; }`
             ]
         }
         onExited: (exitCode, exitStatus) => {

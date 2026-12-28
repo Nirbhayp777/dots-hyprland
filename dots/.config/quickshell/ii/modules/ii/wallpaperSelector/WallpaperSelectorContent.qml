@@ -14,7 +14,7 @@ MouseArea {
     id: root
     property int columns: 4
     property real previewCellAspectRatio: 4 / 3
-    property bool useDarkMode: Appearance.m3colors.darkmode
+    readonly property bool useDarkMode: Appearance.m3colors.darkmode
 
     function updateThumbnails() {
         const totalImageMargin = (Appearance.sizes.wallpaperSelectorItemMargins + Appearance.sizes.wallpaperSelectorItemPadding) * 2;
@@ -25,6 +25,9 @@ MouseArea {
     Connections {
         target: Wallpapers
         function onDirectoryChanged() {
+            root.updateThumbnails();
+        }
+        function onDynamicModeChanged() {
             root.updateThumbnails();
         }
     }
@@ -111,8 +114,15 @@ MouseArea {
     implicitHeight: mainLayout.implicitHeight
     implicitWidth: mainLayout.implicitWidth
 
-    StyledRectangularShadow {
-        target: wallpaperGridBackground
+    DropShadow {
+        anchors.fill: wallpaperGridBackground
+        source: wallpaperGridBackground
+        horizontalOffset: 0
+        verticalOffset: 8
+        radius: 20
+        samples: 41
+        color: Appearance.colors.colBarShadow
+        cached: true
     }
     Rectangle {
         id: wallpaperGridBackground
@@ -121,10 +131,10 @@ MouseArea {
             margins: Appearance.sizes.elevationMargin
         }
         focus: true
-        border.width: 1
-        border.color: Appearance.colors.colLayer0Border
-        color: Appearance.colors.colLayer0
-        radius: Appearance.rounding.screenRounding - Appearance.sizes.hyprlandGapsOut + 1
+        border.width: 2
+        border.color: Appearance.colors.colBarBorder
+        color: Appearance.colors.colBarSurface
+        radius: 20
 
         property int calculatedRows: Math.ceil(grid.count / grid.columns)
 
@@ -141,7 +151,8 @@ MouseArea {
                 Layout.margins: 4
                 implicitWidth: quickDirColumnLayout.implicitWidth
                 implicitHeight: quickDirColumnLayout.implicitHeight
-                color: Appearance.colors.colLayer1
+                color: "transparent"
+                border.width: 0
                 radius: wallpaperGridBackground.radius - Layout.margins
 
                 ColumnLayout {
@@ -153,8 +164,9 @@ MouseArea {
                         Layout.margins: 12
                         font {
                             pixelSize: Appearance.font.pixelSize.normal
-                            weight: Font.Medium
+                            weight: Font.DemiBold
                         }
+                        color: Appearance.colors.colBarInk
                         text: Translation.tr("Pick a wallpaper")
                     }
                     ListView {
@@ -216,15 +228,18 @@ MouseArea {
                             onClicked: Wallpapers.setDirectory(quickDirButton.modelData.path)
                             enabled: modelData.icon.length > 0
                             toggled: Wallpapers.directory === Qt.resolvedUrl(modelData.path)
-                            colBackgroundToggled: Appearance.colors.colSecondaryContainer
-                            colBackgroundToggledHover: Appearance.colors.colSecondaryContainerHover
-                            colRippleToggled: Appearance.colors.colSecondaryContainerActive
+                            colBackground: "transparent"
+                            colBackgroundHover: Appearance.colors.colBarHover
+                            colRipple: Appearance.colors.colBarPress
+                            colBackgroundToggled: Appearance.colors.colBarInk
+                            colBackgroundToggledHover: Appearance.colors.colBarInk
+                            colRippleToggled: Appearance.colors.colBarPress
                             buttonRadius: height / 2
                             implicitHeight: 38
 
                             contentItem: RowLayout {
                                 MaterialSymbol {
-                                    color: quickDirButton.toggled ? Appearance.colors.colOnSecondaryContainer : Appearance.colors.colOnLayer1
+                                    color: quickDirButton.toggled ? Appearance.colors.colBarSurface : Appearance.colors.colBarInkMuted
                                     iconSize: Appearance.font.pixelSize.larger
                                     text: quickDirButton.modelData.icon
                                     fill: quickDirButton.toggled ? 1 : 0
@@ -232,7 +247,7 @@ MouseArea {
                                 StyledText {
                                     Layout.fillWidth: true
                                     horizontalAlignment: Text.AlignLeft
-                                    color: quickDirButton.toggled ? Appearance.colors.colOnSecondaryContainer : Appearance.colors.colOnLayer1
+                                    color: quickDirButton.toggled ? Appearance.colors.colBarSurface : Appearance.colors.colBarInkMuted
                                     text: quickDirButton.modelData.name
                                 }
                             }
@@ -278,6 +293,8 @@ MouseArea {
                     StyledProgressBar {
                         visible: Wallpapers.thumbnailGenerationRunning && value > 0
                         value: Wallpapers.thumbnailGenerationProgress
+                        highlightColor: Appearance.colors.colBarInk
+                        trackColor: Appearance.colors.colBarTrack
                         anchors.fill: indeterminateProgressBar
                     }
 
@@ -297,7 +314,23 @@ MouseArea {
                         keyNavigationWraps: true
                         boundsBehavior: Flickable.StopAtBounds
                         bottomMargin: extraOptions.implicitHeight
-                        ScrollBar.vertical: StyledScrollBar {}
+                        ScrollBar.vertical: StyledScrollBar {
+                            id: gridScrollBar
+                            contentItem: Rectangle {
+                                implicitWidth: 4
+                                implicitHeight: gridScrollBar.visualSize
+                                radius: width / 2
+                                color: Appearance.colors.colBarInk
+                                opacity: gridScrollBar.policy === ScrollBar.AlwaysOn || (gridScrollBar.active && gridScrollBar.size < 1.0) ? 0.55 : 0
+                                Behavior on opacity {
+                                    NumberAnimation {
+                                        duration: 350
+                                        easing.type: Appearance.animation.elementMoveFast.type
+                                        easing.bezierCurve: Appearance.animation.elementMoveFast.bezierCurve
+                                    }
+                                }
+                            }
+                        }
 
                         Component.onCompleted: {
                             root.updateThumbnails();
@@ -318,11 +351,15 @@ MouseArea {
                         delegate: WallpaperDirectoryItem {
                             required property var modelData
                             required property int index
+                            readonly property bool isCurrentItem: index === grid?.currentIndex || containsMouse
+                            readonly property bool isActiveWallpaper: fileModelData.filePath === Wallpapers.activeWallpaperPath
                             fileModelData: modelData
                             width: grid.cellWidth
                             height: grid.cellHeight
-                            colBackground: (index === grid?.currentIndex || containsMouse) ? Appearance.colors.colPrimary : (fileModelData.filePath === Config.options.background.wallpaperPath) ? Appearance.colors.colSecondaryContainer : ColorUtils.transparentize(Appearance.colors.colPrimaryContainer)
-                            colText: (index === grid.currentIndex || containsMouse) ? Appearance.colors.colOnPrimary : (fileModelData.filePath === Config.options.background.wallpaperPath) ? Appearance.colors.colOnSecondaryContainer : Appearance.colors.colOnLayer0
+                            colBackground: isCurrentItem ? Appearance.colors.colBarInk : (isActiveWallpaper ? Appearance.colors.colBarSubtleFill : "transparent")
+                            colText: isCurrentItem ? Appearance.colors.colBarSurface : (isActiveWallpaper ? Appearance.colors.colBarInk : Appearance.colors.colBarInkMuted)
+                            border.width: (!isCurrentItem && isActiveWallpaper) ? 1 : 0
+                            border.color: Appearance.colors.colBarBorder
 
                             onEntered: {
                                 grid.currentIndex = index;
@@ -342,97 +379,134 @@ MouseArea {
                             }
                         }
                     }
+                }
+            }
+        }
 
-                    Row {
-                        id: extraOptions
-                        anchors {
-                            bottom: parent.bottom
-                            horizontalCenter: parent.horizontalCenter
-                            bottomMargin: 8
-                        }
-                        spacing: 6
-                        Toolbar {
+        Row {
+            id: extraOptions
+            anchors {
+                bottom: parent.bottom
+                horizontalCenter: parent.horizontalCenter
+                bottomMargin: 8
+            }
+            spacing: 6
+            Toolbar {
+                enableShadow: false
+                colBackground: Appearance.colors.colBarSurface
+                border.width: 0
 
-                            IconToolbarButton {
-                                implicitWidth: height
-                                onClicked: {
-                                    Wallpapers.openFallbackPicker(root.useDarkMode);
-                                    GlobalStates.wallpaperSelectorOpen = false;
-                                }
-                                altAction: () => {
-                                    Wallpapers.openFallbackPicker(root.useDarkMode);
-                                    GlobalStates.wallpaperSelectorOpen = false;
-                                    Config.options.wallpaperSelector.useSystemFileDialog = true;
-                                }
-                                text: "open_in_new"
-                                StyledToolTip {
-                                    text: Translation.tr("Use the system file picker instead\nRight-click to make this the default behavior")
-                                }
-                            }
-
-                            IconToolbarButton {
-                                implicitWidth: height
-                                onClicked: {
-                                    Wallpapers.randomFromCurrentFolder();
-                                }
-                                text: "ifl"
-                                StyledToolTip {
-                                    text: Translation.tr("Pick random from this folder")
-                                }
-                            }
-
-                            IconToolbarButton {
-                                implicitWidth: height
-                                onClicked: root.useDarkMode = !root.useDarkMode
-                                text: root.useDarkMode ? "dark_mode" : "light_mode"
-                                StyledToolTip {
-                                    text: Translation.tr("Click to toggle light/dark mode\n(applied when wallpaper is chosen)")
-                                }
-                            }
-
-                            ToolbarTextField {
-                                id: filterField
-                                placeholderText: focus ? Translation.tr("Search wallpapers") : Translation.tr("Hit \"/\" to search")
-
-                                // Style
-                                clip: true
-                                font.pixelSize: Appearance.font.pixelSize.small
-
-                                // Search
-                                onTextChanged: {
-                                    Wallpapers.searchQuery = text;
-                                }
-
-                                Keys.onPressed: event => {
-                                    if ((event.modifiers & Qt.ControlModifier) && event.key === Qt.Key_V) { // Intercept Ctrl+V to handle "paste to go to" in pickers
-                                        root.handleFilePasting(event);
-                                        return;
-                                    } else if (text.length !== 0) {
-                                        // No filtering, just navigate grid
-                                        if (event.key === Qt.Key_Down) {
-                                            grid.moveSelection(grid.columns);
-                                            event.accepted = true;
-                                            return;
-                                        }
-                                        if (event.key === Qt.Key_Up) {
-                                            grid.moveSelection(-grid.columns);
-                                            event.accepted = true;
-                                            return;
-                                        }
-                                    }
-                                    event.accepted = false;
-                                }
-                            }
-                        }
-
-                        ToolbarPairedFab {
-                            iconText: "close"
-                            onClicked: GlobalStates.wallpaperSelectorOpen = false;
-                            StyledToolTip {
-                                text: Translation.tr("Cancel wallpaper selection")
-                            }
-                        }
+                IconToolbarButton {
+                    implicitWidth: height
+                    colBackground: "transparent"
+                    colBackgroundHover: Appearance.colors.colBarHover
+                    colRipple: Appearance.colors.colBarPress
+                    colBackgroundToggled: Appearance.colors.colBarInk
+                    colBackgroundToggledHover: Appearance.colors.colBarInk
+                    colRippleToggled: Appearance.colors.colBarPress
+                    colText: toggled ? Appearance.colors.colBarSurface : Appearance.colors.colBarInkMuted
+                    onClicked: {
+                        Wallpapers.openFallbackPicker(root.useDarkMode);
+                        GlobalStates.wallpaperSelectorOpen = false;
                     }
+                    altAction: () => {
+                        Wallpapers.openFallbackPicker(root.useDarkMode);
+                        GlobalStates.wallpaperSelectorOpen = false;
+                        Config.options.wallpaperSelector.useSystemFileDialog = true;
+                    }
+                    text: "open_in_new"
+                    StyledToolTip {
+                        text: Translation.tr("Use the system file picker instead\nRight-click to make this the default behavior")
+                    }
+                }
+
+                IconToolbarButton {
+                    implicitWidth: height
+                    colBackground: "transparent"
+                    colBackgroundHover: Appearance.colors.colBarHover
+                    colRipple: Appearance.colors.colBarPress
+                    colBackgroundToggled: Appearance.colors.colBarInk
+                    colBackgroundToggledHover: Appearance.colors.colBarInk
+                    colRippleToggled: Appearance.colors.colBarPress
+                    colText: toggled ? Appearance.colors.colBarSurface : Appearance.colors.colBarInkMuted
+                    onClicked: {
+                        Wallpapers.randomFromCurrentFolder();
+                    }
+                    text: "ifl"
+                    StyledToolTip {
+                        text: Translation.tr("Pick random from this folder")
+                    }
+                }
+
+                IconToolbarButton {
+                    implicitWidth: height
+                    toggled: Wallpapers.dynamicMode
+                    colBackground: "transparent"
+                    colBackgroundHover: Appearance.colors.colBarHover
+                    colRipple: Appearance.colors.colBarPress
+                    colBackgroundToggled: Appearance.colors.colBarInk
+                    colBackgroundToggledHover: Appearance.colors.colBarInk
+                    colRippleToggled: Appearance.colors.colBarPress
+                    colText: toggled ? Appearance.colors.colBarSurface : Appearance.colors.colBarInkMuted
+                    onClicked: Wallpapers.toggleDynamicMode(root.useDarkMode)
+                    text: Wallpapers.dynamicMode ? "movie" : "image"
+                    StyledToolTip {
+                        text: Wallpapers.dynamicMode
+                            ? Translation.tr("Dynamic mode (video wallpapers)\nClick to switch to static images")
+                            : Translation.tr("Static mode (image wallpapers)\nClick to switch to dynamic videos")
+                    }
+                }
+
+                ToolbarTextField {
+                    id: filterField
+                    placeholderText: focus ? Translation.tr("Search wallpapers") : Translation.tr("Hit \"/\" to search")
+
+                    // Style
+                    clip: true
+                    colBackground: Appearance.colors.colBarSubtleFill
+                    color: Appearance.colors.colBarInk
+                    placeholderTextColor: Appearance.colors.colBarInkMuted
+                    selectionColor: Appearance.colors.colBarInk
+                    selectedTextColor: Appearance.colors.colBarSurface
+                    font.pixelSize: Appearance.font.pixelSize.small
+
+                    // Search
+                    onTextChanged: {
+                        Wallpapers.searchQuery = text;
+                    }
+
+                    Keys.onPressed: event => {
+                        if ((event.modifiers & Qt.ControlModifier) && event.key === Qt.Key_V) { // Intercept Ctrl+V to handle "paste to go to" in pickers
+                            root.handleFilePasting(event);
+                            return;
+                        } else if (text.length !== 0) {
+                            // No filtering, just navigate grid
+                            if (event.key === Qt.Key_Down) {
+                                grid.moveSelection(grid.columns);
+                                event.accepted = true;
+                                return;
+                            }
+                            if (event.key === Qt.Key_Up) {
+                                grid.moveSelection(-grid.columns);
+                                event.accepted = true;
+                                return;
+                            }
+                        }
+                        event.accepted = false;
+                    }
+                }
+            }
+
+            ToolbarPairedFab {
+                iconText: "close"
+                enableShadow: false
+                colBackground: Appearance.colors.colBarSubtleFill
+                colBackgroundHover: Appearance.colors.colBarHover
+                colRipple: Appearance.colors.colBarPress
+                colOnBackground: Appearance.colors.colBarInkMuted
+                onClicked: GlobalStates.wallpaperSelectorOpen = false;
+                StyledToolTip {
+                    text: Translation.tr("Cancel wallpaper selection")
                 }
             }
         }

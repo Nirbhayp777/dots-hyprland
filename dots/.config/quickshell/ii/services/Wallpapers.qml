@@ -22,9 +22,13 @@ Singleton {
     property url defaultFolder: Qt.resolvedUrl(`${Directories.pictures}/Wallpapers`)
     property alias folderModel: folderModel // Expose for direct binding when needed
     property string searchQuery: ""
-    readonly property list<string> extensions: [ // TODO: add videos
+    property bool dynamicMode: false
+    readonly property list<string> staticExtensions: [
         "jpg", "jpeg", "png", "webp", "avif", "bmp", "svg"
     ]
+    readonly property list<string> dynamicExtensions: Images.validVideoExtensions
+    readonly property list<string> extensions: root.dynamicMode ? root.dynamicExtensions : root.staticExtensions
+    readonly property string activeWallpaperPath: root.targetPathForMode(root.dynamicMode)
     property list<string> wallpapers: [] // List of absolute file paths (without file://)
     readonly property bool thumbnailGenerationRunning: thumbgenProc.running
     property real thumbnailGenerationProgress: 0
@@ -33,16 +37,96 @@ Singleton {
     signal thumbnailGenerated(directory: string)
     signal thumbnailGeneratedFile(filePath: string)
 
+    Component.onCompleted: {
+        if (Config.ready) {
+            root.dynamicMode = Config.options.background.dynamicMode;
+        }
+    }
+
+    Connections {
+        target: Config.options.background
+        function onDynamicModeChanged() {
+            if (root.dynamicMode !== Config.options.background.dynamicMode) {
+                root.dynamicMode = Config.options.background.dynamicMode;
+            }
+        }
+    }
+
     function load () {} // For forcing initialization
+
+    function targetPathForMode(enabled: bool): string {
+        if (enabled) {
+            if (Config.options.background.dynamicWallpaperPath && Config.options.background.dynamicWallpaperPath.length > 0)
+                return Config.options.background.dynamicWallpaperPath;
+            if (Config.options.background.wallpaperPath && Images.isValidVideoByName(Config.options.background.wallpaperPath))
+                return Config.options.background.wallpaperPath;
+            return "";
+        }
+        if (Config.options.background.staticWallpaperPath && Config.options.background.staticWallpaperPath.length > 0)
+            return Config.options.background.staticWallpaperPath;
+        if (Config.options.background.wallpaperPath && !Images.isValidVideoByName(Config.options.background.wallpaperPath))
+            return Config.options.background.wallpaperPath;
+        return "";
+    }
+
+    function persistModeOnly(enabled: bool) {
+        const currentPath = Config.options.background.wallpaperPath;
+        if (currentPath && currentPath.length > 0) {
+            if (Images.isValidVideoByName(currentPath) && (!Config.options.background.dynamicWallpaperPath || Config.options.background.dynamicWallpaperPath.length === 0)) {
+                Config.options.background.dynamicWallpaperPath = currentPath;
+            } else if (!Images.isValidVideoByName(currentPath) && (!Config.options.background.staticWallpaperPath || Config.options.background.staticWallpaperPath.length === 0)) {
+                Config.options.background.staticWallpaperPath = currentPath;
+            }
+        }
+        Config.options.background.dynamicMode = enabled;
+    }
+
+    function setDynamicMode(enabled: bool, darkMode = Appearance.m3colors.darkmode) {
+        root.dynamicMode = enabled;
+        const targetPath = root.targetPathForMode(enabled);
+        if (targetPath && targetPath.length > 0) {
+            switchModeProc.switchTo(enabled, targetPath, darkMode);
+        } else {
+            root.persistModeOnly(enabled);
+        }
+    }
+
+    function toggleDynamicMode(darkMode = Appearance.m3colors.darkmode) {
+        root.setDynamicMode(!root.dynamicMode, darkMode);
+    }
     
     function openFallbackPicker(darkMode = Appearance.m3colors.darkmode) {
         Quickshell.execDetached([Directories.wallpaperSwitchScriptPath, "--mode", darkMode ? "dark" : "light"]);
     }
 
-    function apply(path, darkMode = Appearance.m3colors.darkmode) {
+    function apply(path, darkMode = Appearance.m3colors.darkmode, closeSelector = true) {
         if (!path || path.length === 0) return;
         Quickshell.execDetached([Directories.wallpaperSwitchScriptPath, "--mode", darkMode ? "dark" : "light", "--image", path]);
-        root.changed()
+        if (closeSelector) {
+            root.changed()
+        }
+    }
+
+    Process {
+        id: switchModeProc
+        property bool targetDynamicMode: false
+        property string targetPath: ""
+        property bool darkMode: Appearance.m3colors.darkmode
+        function switchTo(enabled, path, darkMode = Appearance.m3colors.darkmode) {
+            switchModeProc.running = false;
+            switchModeProc.targetDynamicMode = enabled;
+            switchModeProc.targetPath = path;
+            switchModeProc.darkMode = darkMode;
+            switchModeProc.exec(["test", "-f", FileUtils.trimFileProtocol(path)]);
+        }
+        onExited: (exitCode, exitStatus) => {
+            if (switchModeProc.targetDynamicMode !== root.dynamicMode) return;
+            if (exitCode === 0) {
+                root.apply(switchModeProc.targetPath, switchModeProc.darkMode, false);
+            } else {
+                root.persistModeOnly(switchModeProc.targetDynamicMode);
+            }
+        }
     }
 
     Process {
@@ -133,17 +217,31 @@ Singleton {
     }
 
     // Thumbnail generation
+    property string pendingThumbnailSize: ""
+    Timer {
+        id: thumbgenDebounceTimer
+        interval: 150
+        repeat: false
+        onTriggered: {
+            const size = root.pendingThumbnailSize;
+            if (!size || size.length === 0) return;
+            thumbgenProc.directory = root.directory;
+            thumbgenProc.running = false;
+            thumbgenProc.command = [
+                generateThumbnailsMagickScriptPath,
+                "--size", size,
+                "--only", root.dynamicMode ? "videos" : "images",
+                "-d", FileUtils.trimFileProtocol(root.directory),
+            ];
+            root.thumbnailGenerationProgress = 0;
+            thumbgenProc.running = true;
+        }
+    }
     function generateThumbnail(size: string) {
         if (!["normal", "large", "x-large", "xx-large"].includes(size)) throw new Error("Invalid thumbnail size");
-        thumbgenProc.directory = root.directory
-        thumbgenProc.running = false
-        thumbgenProc.command = [
-            "bash", "-c",
-            `${thumbgenScriptPath} --size ${size} --machine_progress -d ${FileUtils.trimFileProtocol(root.directory)} || ${generateThumbnailsMagickScriptPath} --size ${size} -d ${FileUtils.trimFileProtocol(root.directory)}`,
-        ]
-        // console.log("[Wallpapers] Updating thumbnails with command ", thumbgenProc.command.join(" "))
-        root.thumbnailGenerationProgress = 0
-        thumbgenProc.running = true
+        root.pendingThumbnailSize = size;
+        thumbgenProc.running = false;
+        thumbgenDebounceTimer.restart();
     }
     Process {
         id: thumbgenProc

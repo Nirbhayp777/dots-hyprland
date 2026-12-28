@@ -7,6 +7,10 @@ Item {
 
     signal clicked(event: var)
     property alias iconText: fabWidget.iconText
+    property alias colBackground: fabWidget.colBackground
+    property alias colBackgroundHover: fabWidget.colBackgroundHover
+    property alias colRipple: fabWidget.colRipple
+    property alias colOnBackground: fabWidget.colOnBackground
     default property alias fabData: fabWidget.data
     property bool enableShadow: true
 

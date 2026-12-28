@@ -10,10 +10,11 @@ MouseArea {
     id: root
     required property var fileModelData
     property bool isDirectory: fileModelData.fileIsDir
-    property bool useThumbnail: Images.isValidImageByName(fileModelData.fileName)
+    property bool useThumbnail: Images.isValidImageByName(fileModelData.fileName) || Images.isValidVideoByName(fileModelData.fileName)
 
     property alias colBackground: background.color
     property alias colText: wallpaperItemName.color
+    property alias border: background.border
     property alias radius: background.radius
     property alias margins: background.anchors.margins
     property alias padding: wallpaperItemColumnLayout.anchors.margins
@@ -42,17 +43,6 @@ MouseArea {
                 id: wallpaperItemImageContainer
                 Layout.fillHeight: true
                 Layout.fillWidth: true
-
-                Loader {
-                    id: thumbnailShadowLoader
-                    active: thumbnailImageLoader.active && thumbnailImageLoader.item.status === Image.Ready
-                    anchors.fill: thumbnailImageLoader
-                    sourceComponent: StyledRectangularShadow {
-                        target: thumbnailImageLoader
-                        anchors.fill: undefined
-                        radius: Appearance.rounding.small
-                    }
-                }
 
                 Loader {
                     id: thumbnailImageLoader

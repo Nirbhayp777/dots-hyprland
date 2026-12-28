@@ -190,6 +190,9 @@ Singleton {
                         property real y: 100
                     }
                 }
+                property bool dynamicMode: false
+                property string staticWallpaperPath: ""
+                property string dynamicWallpaperPath: ""
                 property string wallpaperPath: ""
                 property string thumbnailPath: ""
                 property bool hideWhenFullscreen: true

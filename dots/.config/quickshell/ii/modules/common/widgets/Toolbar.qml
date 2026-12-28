@@ -13,6 +13,7 @@ Item {
     property bool enableShadow: true
     property real padding: 8
     property alias colBackground: background.color
+    property alias border: background.border
     property alias spacing: toolbarLayout.spacing
     default property alias toolbarData: toolbarLayout.data
     implicitWidth: background.implicitWidth

@@ -33,6 +33,19 @@ ListView {
         }
         leftmost: index === 0
         rightmost: index === breadcrumbDirectory.split("/").length - 1
+        colBackground: Appearance.colors.colBarSubtleFill
+        colBackgroundHover: Appearance.colors.colBarHover
+        colBackgroundActive: Appearance.colors.colBarPress
+        colBackgroundToggled: Appearance.colors.colBarInk
+        colBackgroundToggledHover: Appearance.colors.colBarInk
+        colBackgroundToggledActive: Appearance.colors.colBarPress
+
+        contentItem: StyledText {
+            horizontalAlignment: Text.AlignHCenter
+            verticalAlignment: Text.AlignVCenter
+            color: folderButton.toggled ? Appearance.colors.colBarSurface : Appearance.colors.colBarInkMuted
+            text: folderButton.buttonText
+        }
 
         onClicked: {
             root.navigateToDirectory(breadcrumbDirectory.split("/").slice(0, index + 1).join("/"))

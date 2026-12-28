@@ -8,45 +8,55 @@ Item {
     id: root
     property bool borderless: Config.options.bar.borderless
     property bool showDate: Config.options.bar.verbose
-    implicitWidth: rowLayout.implicitWidth
+    readonly property string displayDate: Qt.locale().toString(DateTime.clock.date, "ddd, dd MMM")
+    signal clicked()
+
+    implicitWidth: rowLayout.implicitWidth + 16
     implicitHeight: Appearance.sizes.barHeight
 
     RowLayout {
         id: rowLayout
         anchors.centerIn: parent
-        spacing: 4
+        spacing: 10
 
         StyledText {
-            font.pixelSize: Appearance.font.pixelSize.large
+            Layout.alignment: Qt.AlignVCenter
+            font.pixelSize: Appearance.font.pixelSize.normal
             font.weight: Font.Bold
+            font.letterSpacing: 0.4
             color: Appearance.colors.colBarInk
             text: DateTime.time
         }
 
-        StyledText {
+        Rectangle {
             visible: root.showDate
-            font.pixelSize: Appearance.font.pixelSize.small
-            font.weight: Font.Medium
-            color: Appearance.colors.colBarInkMuted
-            text: "•"
+            Layout.alignment: Qt.AlignVCenter
+            implicitWidth: 1
+            implicitHeight: 13
+            radius: 1
+            color: Appearance.colors.colBarSeparator
         }
 
         StyledText {
             visible: root.showDate
-            font.pixelSize: Appearance.font.pixelSize.small
+            Layout.alignment: Qt.AlignVCenter
+            font.pixelSize: Appearance.font.pixelSize.smallie
             font.weight: Font.Medium
+            font.letterSpacing: 0.2
             color: Appearance.colors.colBarInkMuted
-            text: DateTime.longDate
+            text: root.displayDate
         }
     }
 
     MouseArea {
         id: mouseArea
         anchors.fill: parent
-        hoverEnabled: !Config.options.bar.tooltips.clickToShow
+        hoverEnabled: true
+        cursorShape: Qt.PointingHandCursor
+        onClicked: root.clicked()
 
         ClockWidgetPopup {
-            hoverTarget: mouseArea
+            hoverTarget: Config.options.bar.tooltips.clickToShow ? null : mouseArea
         }
     }
 }

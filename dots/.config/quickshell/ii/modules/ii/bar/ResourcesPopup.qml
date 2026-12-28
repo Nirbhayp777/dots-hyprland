@@ -78,7 +78,7 @@ StyledPopup {
             spacing: 8
 
             StyledPopupHeaderRow {
-                icon: "planner_review"
+                icon: "speed"
                 label: "CPU"
             }
             Column {

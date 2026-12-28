@@ -13,61 +13,38 @@ Item {
     visible: width > 0 && height > 0
     implicitWidth: resourceRowLayout.x < 0 ? 0 : resourceRowLayout.implicitWidth
     implicitHeight: Appearance.sizes.barHeight
-    property bool warning: percentage * 100 >= warningThreshold
+    readonly property bool warning: percentage * 100 >= warningThreshold
+    readonly property real clampedPercentage: Math.max(0, Math.min(1, percentage))
+    property color activeColor: root.warning ? Appearance.colors.colBarError : Appearance.colors.colBarInk
+
+    Behavior on activeColor {
+        animation: Appearance.animation.elementMoveFast.colorAnimation.createObject(this)
+    }
 
     RowLayout {
         id: resourceRowLayout
-        spacing: 2
+        spacing: 4
         x: shown ? 0 : -resourceRowLayout.width
         anchors {
             verticalCenter: parent.verticalCenter
         }
 
-        ClippedFilledCircularProgress {
-            id: resourceCircProg
+        MaterialSymbol {
             Layout.alignment: Qt.AlignVCenter
-            lineWidth: Appearance.rounding.unsharpen
-            value: percentage
-            implicitSize: 20
-            colPrimary: root.warning ? Appearance.colors.colBarError : Appearance.colors.colBarInk
-            colSecondary: Appearance.colors.colBarTrack
-            accountForLightBleeding: !root.warning
-            enableAnimation: false
-
-            Item {
-                anchors.centerIn: parent
-                width: resourceCircProg.implicitSize
-                height: resourceCircProg.implicitSize
-                
-                MaterialSymbol {
-                    anchors.centerIn: parent
-                    font.weight: Font.DemiBold
-                    fill: 1
-                    text: iconName
-                    iconSize: Appearance.font.pixelSize.normal
-                    color: root.warning ? Appearance.colors.colBarError : Appearance.colors.colBarInk
-                }
-            }
+            font.weight: Font.Medium
+            fill: 0
+            text: root.iconName
+            iconSize: Appearance.font.pixelSize.larger
+            color: root.activeColor
         }
 
-        Item {
+        StyledText {
+            id: percentageText
             Layout.alignment: Qt.AlignVCenter
-            implicitWidth: fullPercentageTextMetrics.width
-            implicitHeight: percentageText.implicitHeight
-
-            TextMetrics {
-                id: fullPercentageTextMetrics
-                text: "100"
-                font.pixelSize: Appearance.font.pixelSize.small
-            }
-
-            StyledText {
-                id: percentageText
-                anchors.centerIn: parent
-                color: root.warning ? Appearance.colors.colBarError : Appearance.colors.colBarInk
-                font.pixelSize: Appearance.font.pixelSize.small
-                text: `${Math.round(percentage * 100).toString()}`
-            }
+            color: root.activeColor
+            font.pixelSize: Appearance.font.pixelSize.small
+            font.weight: Font.Medium
+            text: `${Math.round(root.clampedPercentage * 100)}%`
         }
 
         Behavior on x {

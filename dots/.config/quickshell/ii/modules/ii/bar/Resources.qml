@@ -31,17 +31,17 @@ MouseArea {
             shown: (Config.options.bar.resources.alwaysShowSwap && percentage > 0) || 
                 (MprisController.activePlayer?.trackTitle == null) ||
                 root.alwaysShowAllResources
-            Layout.leftMargin: shown ? 6 : 0
+            Layout.leftMargin: shown ? 14 : 0
             warningThreshold: Config.options.bar.resources.swapWarningThreshold
         }
 
         Resource {
-            iconName: "planner_review"
+            iconName: "speed"
             percentage: ResourceUsage.cpuUsage
             shown: Config.options.bar.resources.alwaysShowCpu || 
                 !(MprisController.activePlayer?.trackTitle?.length > 0) ||
                 root.alwaysShowAllResources
-            Layout.leftMargin: shown ? 6 : 0
+            Layout.leftMargin: shown ? 14 : 0
             warningThreshold: Config.options.bar.resources.cpuWarningThreshold
         }
 

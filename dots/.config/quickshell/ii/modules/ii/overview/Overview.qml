@@ -20,7 +20,7 @@ Scope {
         property string searchingText: ""
         readonly property HyprlandMonitor monitor: Hyprland.monitorFor(panelWindow.screen)
         property bool monitorIsFocused: (Hyprland.focusedMonitor?.id == monitor?.id)
-        visible: GlobalStates.overviewOpen
+        visible: GlobalStates.overviewOpen || columnLayout.opacity > 0
 
         WlrLayershell.namespace: "quickshell:overview"
         WlrLayershell.layer: WlrLayer.Top
@@ -28,7 +28,7 @@ Scope {
         color: "transparent"
 
         mask: Region {
-            item: GlobalStates.overviewOpen ? columnLayout : null
+            item: GlobalStates.overviewOpen ? columnMask : null
         }
 
         anchors {
@@ -68,14 +68,34 @@ Scope {
             searchWidget.focusFirstItem();
         }
 
+        // Unscaled stand-in for columnLayout. Region ignores the open-animation scale,
+        // so masking columnLayout directly leaves its outer edges unclickable.
+        Item {
+            id: columnMask
+            x: columnLayout.x
+            y: columnLayout.y
+            width: columnLayout.width
+            height: columnLayout.height
+        }
+
         Column {
             id: columnLayout
-            visible: GlobalStates.overviewOpen
+            visible: GlobalStates.overviewOpen || opacity > 0
+            opacity: GlobalStates.overviewOpen ? 1 : 0
+            scale: GlobalStates.overviewOpen ? 1 : 0.85
+            transformOrigin: Item.Top
             anchors {
                 horizontalCenter: parent.horizontalCenter
                 top: parent.top
             }
             spacing: -8
+
+            Behavior on opacity {
+                NumberAnimation { duration: 300; easing.type: Easing.OutCubic }
+            }
+            Behavior on scale {
+                NumberAnimation { duration: 400; easing.type: Easing.BezierSpline; easing.bezierCurve: Appearance.animationCurves.expressiveDefaultSpatial }
+            }
 
             Keys.onPressed: event => {
                 if (event.key === Qt.Key_Escape) {
@@ -94,7 +114,7 @@ Scope {
             Loader {
                 id: overviewLoader
                 anchors.horizontalCenter: parent.horizontalCenter
-                active: GlobalStates.overviewOpen && (Config?.options.overview.enable ?? true)
+                active: (GlobalStates.overviewOpen || columnLayout.opacity > 0) && (Config?.options.overview.enable ?? true)
                 visible: (panelWindow.searchingText == "")
                 sourceComponent: OverviewWidget {
                     screen: panelWindow.screen

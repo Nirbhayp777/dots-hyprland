@@ -37,10 +37,21 @@ LazyLoader {
         exclusiveZone: 0
         margins {
             left: {
-                if (!Config.options.bar.vertical) return root.QsWindow?.mapFromItem(
-                    root.hoverTarget, 
-                    (root.hoverTarget.width - popupBackground.implicitWidth) / 2, 0
-                ).x;
+                if (!Config.options.bar.vertical) {
+                    const centeredX = root.QsWindow?.mapFromItem(
+                        root.hoverTarget,
+                        (root.hoverTarget.width - popupBackground.implicitWidth) / 2, 0
+                    ).x ?? 0;
+                    const desiredX = centeredX - root.shadowMargin;
+                    const edgePadding = 8;
+                    const minX = edgePadding - root.shadowMargin;
+                    const screenW = popupWindow.screen?.width ?? 0;
+                    if (screenW > 0) {
+                        const maxX = screenW - edgePadding - popupBackground.implicitWidth - root.shadowMargin;
+                        return Math.max(minX, Math.min(desiredX, maxX));
+                    }
+                    return Math.max(minX, desiredX);
+                }
                 return Appearance.sizes.verticalBarWidth
             }
             top: {

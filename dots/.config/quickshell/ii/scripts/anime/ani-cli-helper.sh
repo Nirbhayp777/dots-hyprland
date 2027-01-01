@@ -295,21 +295,57 @@ case "$cmd" in
             "$curl_exe" -sL -A "$agent" -e "$STREAM_REFR" --max-time 15 "$STREAM_SUB" -o "$out_vtt" || true
         fi
 
-        if command -v yt-dlp >/dev/null 2>&1; then
-            if command -v setsid >/dev/null 2>&1; then
-                setsid -f yt-dlp --referer "$STREAM_REFR" "$STREAM_URL" --no-skip-unavailable-fragments --fragment-retries infinite -N 16 -o "$out_mp4" </dev/null >/dev/null 2>&1
-            else
-                nohup yt-dlp --referer "$STREAM_REFR" "$STREAM_URL" --no-skip-unavailable-fragments --fragment-retries infinite -N 16 -o "$out_mp4" </dev/null >/dev/null 2>&1 &
-            fi
-        elif command -v ffmpeg >/dev/null 2>&1; then
-            if command -v setsid >/dev/null 2>&1; then
-                setsid -f ffmpeg -y -extension_picky 0 -referer "$STREAM_REFR" -loglevel error -i "$STREAM_URL" -c copy "$out_mp4" </dev/null >/dev/null 2>&1
-            else
-                nohup ffmpeg -y -extension_picky 0 -referer "$STREAM_REFR" -loglevel error -i "$STREAM_URL" -c copy "$out_mp4" </dev/null >/dev/null 2>&1 &
-            fi
-        else
+        if ! command -v yt-dlp >/dev/null 2>&1 && ! command -v ffmpeg >/dev/null 2>&1; then
             jq -n '{ok:false,error:"Neither yt-dlp nor ffmpeg is installed"}'
             exit 1
+        fi
+
+        run_download_and_burn() {
+            if command -v yt-dlp >/dev/null 2>&1; then
+                yt-dlp --referer "$STREAM_REFR" "$STREAM_URL" --no-skip-unavailable-fragments --fragment-retries infinite -N 16 -o "$out_mp4" || return 1
+            else
+                ffmpeg -y -extension_picky 0 -referer "$STREAM_REFR" -loglevel error -i "$STREAM_URL" -c copy "$out_mp4" || return 1
+            fi
+
+            if [[ -s "$out_vtt" ]] && command -v ffmpeg >/dev/null 2>&1; then
+                local tmp_sub tmp_mp4
+                tmp_sub="$(mktemp /tmp/ani-burn-XXXXXX.vtt)"
+                tmp_mp4="${out_mp4%.mp4}.burning.mp4"
+                trap 'rm -f "$tmp_sub" "$tmp_mp4"' RETURN
+                cp -f "$out_vtt" "$tmp_sub"
+
+                local burned=0
+                if ffmpeg -hide_banner -encoders 2>/dev/null | grep -q "h264_nvenc"; then
+                    if ffmpeg -y -hide_banner -loglevel error \
+                        -i "$out_mp4" -vf "subtitles=${tmp_sub}" \
+                        -c:v h264_nvenc -preset p4 -cq 25 -pix_fmt yuv420p \
+                        -c:a copy -sn -movflags +faststart "$tmp_mp4"; then
+                        burned=1
+                    fi
+                fi
+                if [[ "$burned" -eq 0 ]]; then
+                    ffmpeg -y -hide_banner -loglevel error \
+                        -i "$out_mp4" -vf "subtitles=${tmp_sub}" \
+                        -c:v libx264 -preset fast -crf 22 -pix_fmt yuv420p \
+                        -c:a copy -sn -movflags +faststart "$tmp_mp4" && burned=1 || true
+                fi
+
+                if [[ "$burned" -eq 1 ]]; then
+                    mv -f "$tmp_mp4" "$out_mp4"
+                    rm -f "$out_vtt" "$tmp_sub"
+                else
+                    rm -f "$tmp_mp4" "$tmp_sub"
+                fi
+                trap - RETURN
+            fi
+        }
+
+        export STREAM_REFR STREAM_URL out_mp4 out_vtt
+        export -f run_download_and_burn
+        if command -v setsid >/dev/null 2>&1; then
+            setsid -f bash -c 'run_download_and_burn' </dev/null >/dev/null 2>&1
+        else
+            nohup bash -c 'run_download_and_burn' </dev/null >/dev/null 2>&1 &
         fi
 
         jq -n --arg path "$out_mp4" --arg title "$anime_title" --arg ep "$ep_no" \
